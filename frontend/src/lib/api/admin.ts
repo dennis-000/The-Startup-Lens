@@ -48,3 +48,11 @@ export async function saveSiteContentApi(key: string, content: Record<string, un
 export async function resetSiteContentApi(key: string): Promise<void> {
   await apiFetch(`/site-content/${encodeURIComponent(key)}`, { method: "DELETE" });
 }
+
+export async function approveStorySubmissionApi(id: string, publish: boolean): Promise<AdminRow> {
+  const data = await apiFetch<{ story: AdminRow }>(`/admin/story-submissions/${id}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ publish }),
+  });
+  return data.story;
+}

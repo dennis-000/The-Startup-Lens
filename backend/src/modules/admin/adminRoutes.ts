@@ -38,8 +38,8 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
   },
   stories: {
     table: "stories", orderBy: "featured DESC, created_at DESC", searchColumns: ["title", "slug"],
-    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string" },
-    createFields: { title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", featured: "boolean", published: "boolean", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string" },
+    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string", author: "json" },
+    createFields: { title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", featured: "boolean", published: "boolean", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string", author: "json" },
     requiredOnCreate: ["title", "slug", "excerpt", "content"],
     deletable: true,
   },
@@ -125,6 +125,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
           (SELECT COUNT(*) FROM events) AS events,
           (SELECT COUNT(*) FROM submissions) AS submissions,
           (SELECT COUNT(*) FROM submissions WHERE status = 'pending') AS pending_submissions,
+          (SELECT COUNT(*) FROM story_submissions WHERE status = 'pending') AS pending_story_submissions,
           (SELECT COUNT(*) FROM contact_messages) AS contact_messages,
           (SELECT COUNT(*) FROM newsletter_subscribers) AS newsletter_subscribers,
           (SELECT COUNT(*) FROM site_content) AS site_content_sections,
@@ -140,6 +141,130 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
         httpStatus: 200, message: "Admin overview loaded",
         data: { overview, recentUsers: recent.rows },
         code: "ADMIN_OVERVIEW_OK", requestId: req.requestId,
+      }));
+    } catch (error) { next(error); }
+  });
+
+
+  // --- Story submission moderation (before generic /:entity routes) ---
+  const slugify = (value: string): string =>
+    value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "story";
+  const youtubeId = (url: string): string | null => {
+    const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return match ? match[1] : null;
+  };
+
+  router.get("/story-submissions", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const status = typeof req.query.status === "string" ? req.query.status : "";
+      const result = await pool.query(
+        `SELECT * FROM story_submissions
+         WHERE ($1::text = '' OR status = $1)
+         ORDER BY (status = 'pending') DESC, created_at DESC LIMIT 200`,
+        [status],
+      );
+      res.json(successEnvelope({
+        httpStatus: 200, message: "Story submissions loaded",
+        data: { items: result.rows }, code: "ADMIN_LIST_OK", requestId: req.requestId,
+        meta: { total: result.rows.length },
+      }));
+    } catch (error) { next(error); }
+  });
+
+  router.patch("/story-submissions/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = String(req.params.id);
+      if (!UUID_RE.test(id)) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "Invalid id" });
+      const body = parseJsonObject(req.body);
+      const fields: Record<string, FieldType> = {
+        title: "string", founder_name: "string", startup_name: "string", category: "string",
+        excerpt: "string", body: "string", author_name: "string", city: "string", country: "string",
+        website_url: "string", source_url: "string", video_url: "string", cover_image_url: "string",
+      };
+      const [columns, values] = pickFields(body, fields);
+      if (typeof body.status === "string" && ["pending", "reviewed", "rejected"].includes(body.status)) {
+        columns.push("status"); values.push(body.status);
+      }
+      if (columns.length === 0) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "No editable fields supplied" });
+      const assignments = columns.map((column, i) => `${column} = $${i + 2}`).join(", ");
+      const result = await pool.query(
+        `UPDATE story_submissions SET ${assignments}, updated_at = now(), reviewed_at = now()
+         WHERE id = $1 AND created_story_id IS NULL RETURNING *`,
+        [id, ...values],
+      );
+      if (!result.rows[0]) throw new AppError({ statusCode: 404, code: "ADMIN_ITEM_NOT_FOUND", message: "Submission not found or already approved" });
+      res.json(successEnvelope({
+        httpStatus: 200, message: "Story submission updated",
+        data: { item: result.rows[0] }, code: "ADMIN_UPDATED", requestId: req.requestId,
+      }));
+    } catch (error) { next(error); }
+  });
+
+  router.post("/story-submissions/:id/approve", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = String(req.params.id);
+      if (!UUID_RE.test(id)) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "Invalid id" });
+      const body = parseJsonObject(req.body);
+      const publish = body.publish !== false;
+      const found = await pool.query(`SELECT * FROM story_submissions WHERE id = $1`, [id]);
+      const sub = found.rows[0] as Record<string, string> | undefined;
+      if (!sub) throw new AppError({ statusCode: 404, code: "ADMIN_ITEM_NOT_FOUND", message: "Submission not found" });
+      if (sub.created_story_id) {
+        throw new AppError({ statusCode: 409, code: "ALREADY_APPROVED", message: "This submission was already approved; edit the story instead of approving again" });
+      }
+      const title = typeof body.title === "string" && body.title.trim() ? body.title.trim() : sub.title;
+      const excerpt = typeof body.excerpt === "string" && body.excerpt.trim() ? body.excerpt.trim() : (sub.excerpt || sub.body.slice(0, 220));
+      const content = typeof body.body === "string" && body.body.trim() ? body.body.trim() : sub.body;
+      const videoUrl = typeof body.video_url === "string" ? body.video_url.trim() : sub.video_url;
+      const cover = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : sub.cover_image_url;
+      const category = ["founder", "startup", "ecosystem", "insight"].includes(sub.category) ? sub.category : "founder";
+      let slug = slugify(title);
+      const clash = await pool.query(`SELECT 1 FROM stories WHERE slug = $1`, [slug]);
+      if (clash.rows[0]) slug = `${slug}-${id.slice(0, 8)}`;
+      const author = JSON.stringify({
+        name: sub.author_name,
+        role: [sub.founder_name, sub.startup_name].filter(Boolean).join(" · ") || "Contributor",
+        avatarUrl: "",
+      });
+      const created = await pool.query(
+        `INSERT INTO stories (title, slug, excerpt, content, cover_image_url, youtube_video_id, video_url,
+           video_title, video_source_url, author, category, reading_time, featured, published, source_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11::story_category,$12,false,$13,$14) RETURNING *`,
+        [title, slug, excerpt, content, cover || "", youtubeId(videoUrl || ""), videoUrl || null,
+         videoUrl ? title : null, videoUrl || null, author, category,
+         Math.max(1, Math.round(content.split(/\s+/).length / 200)), publish,
+         sub.source_url || sub.website_url || null],
+      );
+      const story = created.rows[0] as Record<string, unknown>;
+      const updated = await pool.query(
+        `UPDATE story_submissions SET status = 'approved', created_story_id = $2,
+           reviewed_at = now(), updated_at = now()
+         WHERE id = $1 AND created_story_id IS NULL RETURNING *`,
+        [id, story.id],
+      );
+      if (!updated.rows[0]) {
+        // Lost a race with another approval: remove the duplicate we just made.
+        await pool.query(`DELETE FROM stories WHERE id = $1`, [story.id]);
+        throw new AppError({ statusCode: 409, code: "ALREADY_APPROVED", message: "This submission was already approved" });
+      }
+      res.status(201).json(successEnvelope({
+        httpStatus: 201,
+        message: publish ? "Approved and published" : "Approved as draft",
+        data: { item: updated.rows[0], story },
+        code: "STORY_SUBMISSION_APPROVED", requestId: req.requestId,
+      }));
+    } catch (error) { next(error); }
+  });
+
+  router.delete("/story-submissions/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = String(req.params.id);
+      if (!UUID_RE.test(id)) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "Invalid id" });
+      const result = await pool.query(`DELETE FROM story_submissions WHERE id = $1`, [id]);
+      if ((result.rowCount ?? 0) === 0) throw new AppError({ statusCode: 404, code: "ADMIN_ITEM_NOT_FOUND", message: "Submission not found" });
+      res.json(successEnvelope({
+        httpStatus: 200, message: "Story submission deleted",
+        data: { deleted: true, id }, code: "ADMIN_DELETED", requestId: req.requestId,
       }));
     } catch (error) { next(error); }
   });

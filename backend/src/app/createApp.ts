@@ -72,7 +72,7 @@ export const createApp = (deps: AppDeps): Express => {
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
   const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
   app.use(["/api/auth/login", "/api/auth/signup", "/api/auth/google"], authLimiter);
-  app.use(["/api/contact", "/api/submissions", "/api/newsletter"], formLimiter);
+  app.use(["/api/contact", "/api/submissions", "/api/story-submissions", "/api/newsletter"], formLimiter);
 
   app.get("/api/health", healthRoute(deps.pool));
   registerRoutes(app, { pool: deps.pool, auth: deps.auth });

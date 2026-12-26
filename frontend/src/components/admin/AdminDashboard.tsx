@@ -10,7 +10,7 @@ import {
 import { getCurrentUserApi, type PublicUser } from "@/lib/api/auth";
 import { ApiError, getApiBaseUrl } from "@/lib/api/client";
 import {
-  createAdminItemApi, deleteAdminItemApi, fetchAdminListApi,
+  approveStorySubmissionApi, createAdminItemApi, deleteAdminItemApi, fetchAdminListApi,
   fetchAdminOverviewApi, fetchSiteContentApi, patchAdminItemApi,
   resetSiteContentApi, saveSiteContentApi, type AdminRow,
 } from "@/lib/api/admin";
@@ -33,6 +33,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
 
 const ENTITY_TABS: Tab[] = ["users", "builders", "startups", "stories", "founder-drops", "events"];
 const INBOX_ENTITIES = [
+  { id: "story-submissions", label: "Story submissions" },
   { id: "submissions", label: "Submissions" },
   { id: "contact", label: "Contact messages" },
   { id: "newsletter", label: "Newsletter" },
@@ -66,6 +67,21 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "video_url", label: "Story video / podcast URL" },
     { name: "video_title", label: "Video title" },
     { name: "video_source_url", label: "Video source URL" },
+    { name: "reading_time", label: "Reading time (minutes)" },
+  ],
+  "story-submissions": [
+    { name: "title", label: "Title", required: true },
+    { name: "founder_name", label: "Founder name" },
+    { name: "startup_name", label: "Startup name" },
+    { name: "category", label: "Category (founder/startup/ecosystem/insight)" },
+    { name: "excerpt", label: "Excerpt", textarea: true },
+    { name: "body", label: "Full story", required: true, textarea: true },
+    { name: "author_name", label: "Author name" },
+    { name: "city", label: "City" }, { name: "country", label: "Country" },
+    { name: "website_url", label: "Website URL" },
+    { name: "source_url", label: "Source URL" },
+    { name: "video_url", label: "Video / podcast URL" },
+    { name: "cover_image_url", label: "Cover image URL" },
   ],
   "founder-drops": [
     { name: "title", label: "Title", required: true }, { name: "slug", label: "Slug", required: true },
@@ -106,7 +122,7 @@ export default function AdminDashboard() {
   const [overview, setOverview] = useState<Record<string, number>>({});
   const [recentUsers, setRecentUsers] = useState<AdminRow[]>([]);
   const [items, setItems] = useState<AdminRow[]>([]);
-  const [inboxEntity, setInboxEntity] = useState<string>("submissions");
+  const [inboxEntity, setInboxEntity] = useState<string>("story-submissions");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -246,6 +262,7 @@ export default function AdminDashboard() {
     { label: "Stories published", value: overview.published_stories ?? 0, icon: Newspaper },
     { label: "Founder drops", value: overview.founder_drops ?? 0, icon: Clapperboard },
     { label: "Events", value: overview.events ?? 0, icon: CalendarDays },
+    { label: "Pending story submissions", value: overview.pending_story_submissions ?? 0, icon: FileText },
     { label: "Pending submissions", value: overview.pending_submissions ?? 0, icon: FileText },
     { label: "Contact messages", value: overview.contact_messages ?? 0, icon: Mail },
     { label: "Newsletter subscribers", value: overview.newsletter_subscribers ?? 0, icon: Mail },
@@ -443,6 +460,22 @@ export default function AdminDashboard() {
                     </p>
                     {typeof row.message === "string" ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/70">{row.message}</p> : null}
                     {typeof row.description === "string" && entity === "submissions" ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/70">{row.description}</p> : null}
+                    {entity === "story-submissions" ? (
+                      <div className="mt-2 max-w-3xl space-y-2 text-sm leading-relaxed text-white/70">
+                        <p>{String(row.author_name ?? "")} · {String(row.contact_email ?? "")}{row.founder_name ? ` · Founder: ${String(row.founder_name)}` : ""}{row.startup_name ? ` · ${String(row.startup_name)}` : ""}{row.city ? ` · ${String(row.city)}` : ""}{row.country ? `, ${String(row.country)}` : ""}</p>
+                        {row.excerpt ? <p className="text-white/85">{String(row.excerpt)}</p> : null}
+                        <details>
+                          <summary className="min-h-11 cursor-pointer py-2 font-medium text-sky-200">Read full submitted story</summary>
+                          <p className="whitespace-pre-wrap">{String(row.body ?? "")}</p>
+                        </details>
+                        <p className="flex flex-wrap gap-3">
+                          {row.video_url ? <a href={String(row.video_url)} target="_blank" rel="noreferrer" className="text-sky-200 underline">Watch submitted video</a> : null}
+                          {row.source_url ? <a href={String(row.source_url)} target="_blank" rel="noreferrer" className="text-sky-200 underline">Source</a> : null}
+                          {row.website_url ? <a href={String(row.website_url)} target="_blank" rel="noreferrer" className="text-sky-200 underline">Website</a> : null}
+                          {row.cover_image_url ? <a href={String(row.cover_image_url)} target="_blank" rel="noreferrer" className="text-sky-200 underline">Cover image</a> : null}
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {"featured" in row ? (
@@ -473,6 +506,24 @@ export default function AdminDashboard() {
                         <option value="builder">Builder</option>
                         <option value="admin">Admin</option>
                       </select>
+                    ) : null}
+                    {entity === "story-submissions" && !row.created_story_id ? (
+                      <>
+                        <button type="button" disabled={busyId === row.id} onClick={() => void runAction(row.id, async () => { await approveStorySubmissionApi(row.id, true); }, "Approved and published.")} className="min-h-11 rounded-full bg-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-950 disabled:opacity-60">
+                          Approve &amp; publish
+                        </button>
+                        <button type="button" disabled={busyId === row.id} onClick={() => void runAction(row.id, async () => { await approveStorySubmissionApi(row.id, false); }, "Approved as draft. Find it in Stories.")} className="min-h-11 rounded-full border border-white/12 px-4 py-2 text-sm text-white/80 disabled:opacity-60">
+                          Approve as draft
+                        </button>
+                        <select aria-label="Story submission status" value={String(row.status ?? "pending")} disabled={busyId === row.id} onChange={(e) => void setField(row, "status", e.target.value)} className="min-h-11 rounded-full border border-white/12 bg-[#101D2E] px-3 py-2 text-sm">
+                          <option value="pending">Pending</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                      </>
+                    ) : null}
+                    {entity === "story-submissions" && row.created_story_id ? (
+                      <span className="inline-flex min-h-11 items-center rounded-full bg-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-950">Approved</span>
                     ) : null}
                     {CREATE_FIELDS[entity] ? (
                       <button type="button" onClick={() => startEdit(row)} className="min-h-11 rounded-full border border-white/12 px-4 py-2 text-sm text-white/80 hover:bg-white/[0.06]">

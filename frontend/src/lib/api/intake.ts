@@ -31,3 +31,12 @@ export async function createSubmissionApi(input: {
     body: JSON.stringify(input),
   });
 }
+
+export async function submitStoryApi(input: {
+  title: string; founderName?: string; startupName?: string; category: string;
+  excerpt?: string; body: string; authorName: string; contactEmail: string;
+  city?: string; country?: string; websiteUrl?: string; sourceUrl?: string;
+  videoUrl?: string; coverImageUrl?: string; consent: boolean; company?: string;
+}): Promise<void> {
+  await apiFetch("/story-submissions", { method: "POST", body: JSON.stringify(input) });
+}
