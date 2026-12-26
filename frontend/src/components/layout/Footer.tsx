@@ -8,6 +8,7 @@ import { subscribeNewsletterApi } from "@/lib/api/intake";
 import { CheckCircle2 } from "lucide-react";
 import { fetchSiteContentApi } from "@/lib/api/admin";
 import { FOOTER_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
+import SocialLinks from "@/components/shared/SocialLinks";
 
 const FOOTER_COLUMNS = [
   {
@@ -24,6 +25,7 @@ const FOOTER_COLUMNS = [
     title: "Platform",
     links: [
       { name: "About The Lens", href: "/about" },
+      { name: "Founder — Dennis Asiedu", href: "/dennis-asiedu" },
       { name: "Submit Startup", href: "/submit" },
       { name: "Submit Story", href: "/submit" },
       { name: "Events", href: "/events" },
@@ -139,6 +141,8 @@ export default function Footer() {
             <p className="max-w-md font-sans text-sm leading-relaxed text-white/65">
               {content.blurb}
             </p>
+            <SocialLinks group="tsl" label="Follow The Startup Lens" />
+            <SocialLinks group="dennis" label="Founder Dennis Asiedu" />
             <div className="pt-2">
               <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/10 px-4 py-1.5 font-sans text-xs font-semibold text-sky-200">
                 <span>{content.badge}</span>
@@ -172,9 +176,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 pt-7 font-sans text-xs text-white/55 sm:flex-row">
           <p suppressHydrationWarning>© {new Date().getFullYear()} The Startup Lens. Documenting Ghana&apos;s builders first.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-5">
-            <a href="https://www.youtube.com/@thestartuplens2" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center transition-colors hover:text-white">
-              YouTube
-            </a>
+            <Link href="/dennis-asiedu" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Dennis Opoku Asiedu</Link>
             <Link href="/privacy" className="inline-flex min-h-11 items-center transition-colors hover:text-white">
               Privacy
             </Link>
