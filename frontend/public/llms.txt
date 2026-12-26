@@ -1,0 +1,28 @@
+# The Startup Lens
+
+> The Startup Lens is a documentary media platform founded in Accra, Ghana by Dennis Opoku Asiedu (also known as Dennis Asiedu). It documents Ghana's and Africa's founders, startups, builder stories and events before the headlines.
+
+## Founder
+- Dennis Opoku Asiedu (Dennis Asiedu), founder of The Startup Lens, Accra, Ghana. BSc Information Technology, Pentecost University (2026). Works across software, AI-assisted media and documentary storytelling.
+- Founder page: /dennis-asiedu
+- Builder profile: /builders/dennis-asiedu
+
+## Key pages
+- Stories: /stories
+- Builders: /builders
+- Startups: /startups
+- Founder Drops: /founder-drops
+- Events: /events
+- Services: /discover
+- About: /about
+- Submit a story: /submit
+- Contact: /contact
+
+## Official socials
+- Instagram: https://www.instagram.com/the.startuplens
+- TikTok: https://www.tiktok.com/@the.startuplens
+- YouTube: https://www.youtube.com/@thestartuplens2
+- X: https://x.com/TheStartupLens
+- Dennis Asiedu Instagram: https://www.instagram.com/dennis.asiedu1
+- Dennis Asiedu LinkedIn: https://www.linkedin.com/in/dennis-asiedu
+- Dennis Asiedu GitHub: https://github.com/dennis-000

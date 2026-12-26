@@ -1,3 +1,4 @@
+import { SOCIAL_DEFAULTS } from "@/lib/socials";
 export type SiteContentMap = Record<string, Record<string, unknown>>;
 
 export interface HeroContent {
@@ -72,35 +73,35 @@ export function resolveContent<T extends object>(defaults: T, remote?: Record<st
   return merged as T;
 }
 
-export const SITE_CONTENT_SECTIONS: { key: string; label: string; fields: string[] }[] = [
-  { key: "home.hero", label: "Home · Hero", fields: ["badge", "headlineLead", "headlineHighlight", "subcopy", "primaryCtaLabel", "primaryCtaHref", "secondaryCtaLabel", "secondaryCtaHref", "proofSuffix"] },
-  { key: "home.proof", label: "Home · Proof", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "home.manifesto", label: "Home · Manifesto", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] },
-  { key: "home.lenses", label: "Home · Lenses", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "home.journal", label: "Home · Journal", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "home.faq", label: "Home · FAQ", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "home.closing", label: "Home · Closing", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "primaryCtaLabel", "primaryCtaHref"] },
-  { key: "stories.masthead", label: "Stories · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "stories.cta", label: "Stories · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] },
-  { key: "builders.masthead", label: "Builders · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "builders.cta", label: "Builders · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] },
-  { key: "startups.masthead", label: "Startups · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "startups.cta", label: "Startups · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] },
-  { key: "events.page", label: "Events · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "founderDrops.page", label: "Founder Drops · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "discover.page", label: "Services · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] },
-  { key: "discover.services", label: "Services · Offerings", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "community.page", label: "Community · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "whatsappCommunityUrl", "whatsappChannelUrl"] },
-  { key: "submit.page", label: "Submit · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "about.masthead", label: "About / Team · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "about.problem", label: "About · Problem", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] },
-  { key: "about.identity", label: "About · Identity", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] },
-  { key: "about.founder", label: "About · Founder & team", fields: ["eyebrow", "headlineLead", "headlineHighlight", "founderName", "founderRole", "founderBio", "founderImageUrl"] },
-  { key: "about.pillars", label: "About · Pillars", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] },
-  { key: "about.cta", label: "About · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] },
-  { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "editorialEmail", "partnershipsEmail"] },
-  { key: "global.footer", label: "Footer", fields: ["headlineLead", "headlineHighlight", "subcopy", "blurb", "badge"] },
-  { key: "global.nav", label: "Navigation", fields: ["ctaLabel", "ctaHref"] },
+export const SITE_CONTENT_SECTIONS: { key: string; label: string; fields: string[]; preview: string }[] = [
+  { key: "home.hero", label: "Home · Hero", fields: ["badge", "headlineLead", "headlineHighlight", "subcopy", "primaryCtaLabel", "primaryCtaHref", "secondaryCtaLabel", "secondaryCtaHref", "proofSuffix"] , preview: "/" },
+  { key: "home.proof", label: "Home · Proof", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/" },
+  { key: "home.manifesto", label: "Home · Manifesto", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] , preview: "/" },
+  { key: "home.lenses", label: "Home · Lenses", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/" },
+  { key: "home.journal", label: "Home · Journal", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/" },
+  { key: "home.faq", label: "Home · FAQ", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/" },
+  { key: "home.closing", label: "Home · Closing", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "primaryCtaLabel", "primaryCtaHref"] , preview: "/" },
+  { key: "stories.masthead", label: "Stories · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/stories" },
+  { key: "stories.cta", label: "Stories · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/stories" },
+  { key: "builders.masthead", label: "Builders · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/builders" },
+  { key: "builders.cta", label: "Builders · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/builders" },
+  { key: "startups.masthead", label: "Startups · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/startups" },
+  { key: "startups.cta", label: "Startups · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/startups" },
+  { key: "events.page", label: "Events · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/events" },
+  { key: "founderDrops.page", label: "Founder Drops · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/founder-drops" },
+  { key: "discover.page", label: "Services · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/discover" },
+  { key: "discover.services", label: "Services · Offerings", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/discover" },
+  { key: "community.page", label: "Community · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "whatsappCommunityUrl", "whatsappChannelUrl"] , preview: "/community" },
+  { key: "submit.page", label: "Submit · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/submit" },
+  { key: "about.masthead", label: "About / Team · Masthead", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/about" },
+  { key: "about.problem", label: "About · Problem", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] , preview: "/about" },
+  { key: "about.identity", label: "About · Identity", fields: ["eyebrow", "headlineLead", "headlineHighlight", "body"] , preview: "/about" },
+  { key: "about.founder", label: "About · Founder & team", fields: ["eyebrow", "headlineLead", "headlineHighlight", "founderName", "founderRole", "founderBio", "founderImageUrl"] , preview: "/about" },
+  { key: "about.pillars", label: "About · Pillars", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/about" },
+  { key: "about.cta", label: "About · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/about" },
+  { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "editorialEmail", "partnershipsEmail"] , preview: "/contact" },
+  { key: "global.footer", label: "Footer", fields: ["headlineLead", "headlineHighlight", "subcopy", "blurb", "badge"] , preview: "/" },
+  { key: "global.nav", label: "Navigation", fields: ["ctaLabel", "ctaHref"] , preview: "/" },
 ];
 
 export interface SectionContent {
@@ -165,3 +166,17 @@ export const SECTION_DEFAULTS: Record<string, SectionContent> = {
   "about.cta": section({ eyebrow: "Join us", headlineLead: "Your journey deserves to be seen.", description: "Building something? Document it. Share it. Let people follow the work from the earliest stages.", ctaLabel: "Create your builder profile", ctaHref: "/signup" }),
   "global.nav": section({ ctaLabel: "Join the Lens", ctaHref: "/signup" }),
 };
+
+export const ALL_SECTION_DEFAULTS: Record<string, Record<string, unknown>> = {
+  "home.hero": { ...HERO_DEFAULTS },
+  ...Object.fromEntries(Object.entries(SECTION_DEFAULTS).map(([k, v]) => [k, { ...v }])),
+  "contact.page": { ...CONTACT_DEFAULTS },
+  "global.footer": { ...FOOTER_DEFAULTS },
+  "global.socials": { ...SOCIAL_DEFAULTS },
+};
+
+/** Effective content shown publicly: saved values merged over built-in defaults. */
+export function effectiveSectionContent(key: string, saved?: Record<string, unknown> | null): Record<string, unknown> {
+  const defaults = ALL_SECTION_DEFAULTS[key] ?? {};
+  return { ...resolveContent(defaults, saved ?? undefined) };
+}

@@ -14,7 +14,7 @@ import {
   fetchAdminOverviewApi, fetchSiteContentApi, patchAdminItemApi,
   resetSiteContentApi, saveSiteContentApi, type AdminRow,
 } from "@/lib/api/admin";
-import { SITE_CONTENT_SECTIONS } from "@/lib/content/siteContent";
+import { SITE_CONTENT_SECTIONS, effectiveSectionContent } from "@/lib/content/siteContent";
 import { cn } from "@/lib/utils";
 
 type Tab = "overview" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "inbox" | "content";
@@ -135,6 +135,7 @@ export default function AdminDashboard() {
   const [contentValues, setContentValues] = useState<Record<string, string>>({});
   const [contentVisible, setContentVisible] = useState(true);
   const [contentMap, setContentMap] = useState<Record<string, Record<string, unknown>>>({});
+  const [contentInitial, setContentInitial] = useState<Record<string, string>>({});
 
   const entity = tab === "inbox" ? inboxEntity : tab;
 
@@ -177,12 +178,14 @@ export default function AdminDashboard() {
   useEffect(() => {
     const section = SITE_CONTENT_SECTIONS.find((item) => item.key === contentKey);
     const saved = contentMap[contentKey] ?? {};
+    const effective = effectiveSectionContent(contentKey, saved);
     const values: Record<string, string> = {};
     for (const field of section?.fields ?? []) {
-      values[field] = typeof saved[field] === "string" ? String(saved[field]) : "";
+      values[field] = typeof effective[field] === "string" ? String(effective[field]) : "";
     }
     setContentValues(values);
-    setContentVisible(saved.visible !== false);
+    setContentInitial(values);
+    setContentVisible(effective.visible !== false);
   }, [contentKey, contentMap]);
 
   const flash = (message: string) => {
@@ -563,7 +566,7 @@ export default function AdminDashboard() {
                     className={cn("flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm", contentKey === section.key ? "bg-[#BFE6FA] font-semibold text-[#12202F]" : "text-white/75 hover:bg-white/[0.06]")}
                   >
                     <span>{section.label}</span>
-                    {contentMap[section.key] ? <span className="text-xs opacity-70">Edited</span> : null}
+                    {contentMap[section.key] ? <span className="text-xs opacity-70">Saved</span> : <span className="text-xs opacity-50">Default</span>}
                   </button>
                 ))}
               </div>
@@ -572,9 +575,14 @@ export default function AdminDashboard() {
             <form onSubmit={submitContent} className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-5 sm:p-6">
               <h2 className="text-xl font-semibold">{SITE_CONTENT_SECTIONS.find((s) => s.key === contentKey)?.label}</h2>
               <p className="mt-1 text-sm text-white/55">
-                Leave a field blank to keep the current site wording. Every section here is live-wired to its page;
+                Fields show the wording currently live on the site. Edit and save to update it;
                 changes appear within about a minute.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-white/15 px-3 py-1 text-white/70">{contentMap[contentKey] ? "Saved content" : "Built-in default"}</span>
+                {JSON.stringify(contentValues) !== JSON.stringify(contentInitial) ? <span className="rounded-full bg-amber-300/15 px-3 py-1 font-semibold text-amber-200">Unsaved changes</span> : null}
+                <Link href={SITE_CONTENT_SECTIONS.find((s) => s.key === contentKey)?.preview ?? "/"} target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-white/80 hover:text-white">Preview page</Link>
+              </div>
               <label className="mt-5 flex min-h-11 items-center gap-3 text-sm">
                 <input type="checkbox" checked={contentVisible} onChange={(e) => setContentVisible(e.target.checked)} className="h-5 w-5 accent-sky-300" />
                 Section visible

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ArrowUpRight, Users, ChevronDown } from "lucide-react";
 import SectionHeading from "@/components/shared/section-heading/SectionHeading";
 import Reveal from "@/components/shared/motion/Reveal";
+import SocialLinks from "@/components/shared/SocialLinks";
 
 const TEAM_ROLES = [
   {
@@ -103,7 +104,9 @@ export default function FounderSection() {
                 </p>
               </div>
 
+              <div className="mt-6"><SocialLinks group="dennis" label="Dennis Asiedu online" /></div>
               <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-tsl-surface-border pt-6">
+                <Link href="/dennis-asiedu" className="inline-flex min-h-11 items-center rounded-full border px-5 py-2.5 text-xs font-bold">Meet Dennis Opoku Asiedu</Link>
                 <button
                   type="button"
                   onClick={() => setShowTeam((prev) => !prev)}

@@ -6,6 +6,7 @@ import { CheckCircle2, ArrowRight, MapPin } from "lucide-react";
 import { submitContactApi } from "@/lib/api/intake";
 import { fetchSiteContentApi } from "@/lib/api/admin";
 import { CONTACT_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
+import SocialLinks from "@/components/shared/SocialLinks";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -97,6 +98,8 @@ export default function ContactPage() {
                   <MapPin className="w-3.5 h-3.5 text-tsl-blue" />
                   <span>Based in</span>
                 </div>
+                <SocialLinks group="tsl" label="The Startup Lens" />
+                <SocialLinks group="dennis" label="Dennis Asiedu" />
                 <div className="text-xs text-tsl-white-soft font-sans space-y-1">
                   <div>Accra, Ghana — covering Ghana first, growing across Africa.</div>
                 </div>

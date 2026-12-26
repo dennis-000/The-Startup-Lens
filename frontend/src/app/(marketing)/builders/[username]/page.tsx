@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Reveal from "@/components/shared/motion/Reveal";
 import JourneyTimeline from "@/components/builders/detail/timeline/JourneyTimeline";
+import SocialLinks from "@/components/shared/SocialLinks";
 import ConnectButton from "@/components/builders/ConnectButton";
 import { getBuilderProfileData } from "@/components/builders/detail/model/builderProfile";
 import {
@@ -149,6 +150,7 @@ export default async function BuilderProfilePage({
               </div>
 
               <ConnectButton username={builder.username} name={builder.displayName} />
+              {builder.username === "dennis-asiedu" ? <div className="mt-5"><SocialLinks group="dennis" label="Dennis Asiedu online" /></div> : null}
             </div>
           </header>
         </Reveal>

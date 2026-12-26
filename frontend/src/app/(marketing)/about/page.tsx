@@ -8,13 +8,13 @@ import AboutCTA from "@/components/about/cta/AboutCTA";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "The Startup Lens | About",
+  title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
   description:
-    "Discover what The Startup Lens is, why it exists, and how we're helping make Africa's builders more visible.",
+    "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
   openGraph: {
-    title: "The Startup Lens | About",
+    title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
     description:
-      "Discover what The Startup Lens is, why it exists, and how we're helping make Africa's builders more visible.",
+      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
     url: "/about",
     siteName: "The Startup Lens",
     images: [
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Startup Lens | About",
+    title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
     description:
-      "Discover what The Startup Lens is, why it exists, and how we're helping make Africa's builders more visible.",
+      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
     images: ["/logos/TheStartUPLens-Logo-white.png"],
   },
 };

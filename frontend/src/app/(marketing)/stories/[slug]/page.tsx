@@ -197,7 +197,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                     </div>
                     <div>
                       <p className="lens-serif text-lg text-tsl-white">
-                        {story.author.name}
+                        {story.author.name.includes("Dennis") ? <Link href="/dennis-asiedu" className="hover:underline">{story.author.name}</Link> : story.author.name}
                       </p>
                       <p className="text-[10px] tracking-[0.01em] text-tsl-grey">
                         {story.author.role}

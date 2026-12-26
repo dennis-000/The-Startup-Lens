@@ -13,7 +13,7 @@ export const SITE_CONTENT_KEYS = [
   "events.page", "founderDrops.page", "discover.page", "discover.services",
   "community.page", "submit.page", "about.masthead", "about.problem",
   "about.identity", "about.founder", "about.pillars", "about.cta",
-  "contact.page", "global.footer", "global.nav",
+  "contact.page", "global.footer", "global.nav", "global.socials",
 ] as const;
 
 const MAX_CONTENT_BYTES = 64 * 1024;
