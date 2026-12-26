@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Clock, Play, Volume2 } from "lucide-react";
@@ -48,7 +48,7 @@ export default function TheLens({ story, drop, totalStories }: TheLensProps) {
           >
 
             <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden">
-              <Image unoptimized
+              <SafeImage unoptimized
                 src={story.coverImageUrl}
                 alt={story.title}
                 fill
@@ -85,7 +85,7 @@ export default function TheLens({ story, drop, totalStories }: TheLensProps) {
               <div className="pt-4 border-t border-tsl-dark-grey/60 flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="relative w-9 h-9 rounded-full overflow-hidden border border-tsl-dark-grey">
-                    <Image unoptimized
+                    <SafeImage unoptimized
                       src={story.author.avatarUrl}
                       alt={story.author.name}
                       fill
@@ -137,7 +137,7 @@ export default function TheLens({ story, drop, totalStories }: TheLensProps) {
             <div className="pt-4 border-t border-tsl-dark-grey/60 flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <div className="relative w-10 h-10 rounded-full overflow-hidden border border-tsl-dark-grey">
-                  <Image unoptimized
+                  <SafeImage unoptimized
                     src={drop.avatarUrl}
                     alt={drop.founderName}
                     fill

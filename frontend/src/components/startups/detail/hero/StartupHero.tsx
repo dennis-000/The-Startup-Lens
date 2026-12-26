@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
 import Reveal from "@/components/shared/motion/Reveal";
@@ -37,7 +37,7 @@ export default function StartupHero({ profile }: StartupHeroProps) {
         <Reveal className="lg:col-span-6">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-tsl-surface shadow-[0_28px_60px_-30px_rgba(0,0,0,0.65)]">
             {profile.coverImageUrl ? (
-              <Image
+              <SafeImage
                 src={profile.coverImageUrl}
                 alt={profile.name}
                 fill

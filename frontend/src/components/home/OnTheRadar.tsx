@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, ArrowUpRight, TrendingUp } from "lucide-react";
@@ -82,7 +82,7 @@ export default function OnTheRadar({ builders, startups }: OnTheRadarProps) {
 
                     <div className="flex items-start justify-between mb-5">
                       <div className="relative w-14 h-14 overflow-hidden border border-tsl-dark-grey group-hover:border-tsl-blue transition-colors">
-                        <Image unoptimized
+                        <SafeImage unoptimized
                           src={builder.avatarUrl}
                           alt={builder.displayName}
                           fill
@@ -146,7 +146,7 @@ export default function OnTheRadar({ builders, startups }: OnTheRadarProps) {
                     <div className="flex items-start justify-between mb-5">
                       <div className="relative w-14 h-14 overflow-hidden border border-tsl-dark-grey group-hover:border-tsl-blue transition-colors bg-tsl-surface">
                         {(startup.logoUrl || startup.coverImageUrl) && (
-                          <Image unoptimized
+                          <SafeImage unoptimized
                             src={startup.logoUrl || startup.coverImageUrl || ""}
                             alt={startup.name}
                             fill

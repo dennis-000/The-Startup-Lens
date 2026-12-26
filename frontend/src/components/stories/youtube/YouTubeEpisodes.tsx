@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import { ArrowUpRight, Play, X } from "lucide-react";
 import { YOUTUBE_CHANNEL_URL, type YouTubeEpisode } from "@/lib/youtube";
 
@@ -79,7 +79,7 @@ export default function YouTubeEpisodes({ episodes }: YouTubeEpisodesProps) {
                   className="relative aspect-video w-full overflow-hidden bg-tsl-surface text-left"
                   aria-label={`Play ${ep.title}`}
                 >
-                  <Image
+                  <SafeImage
                     src={ep.thumbnailUrl}
                     alt=""
                     fill

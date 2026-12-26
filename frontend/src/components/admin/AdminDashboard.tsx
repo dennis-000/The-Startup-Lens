@@ -63,6 +63,9 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "category", label: "Category (founder/startup/ecosystem/insight)" },
     { name: "source_url", label: "Source URL" },
     { name: "youtube_video_id", label: "YouTube video ID" },
+    { name: "video_url", label: "Story video / podcast URL" },
+    { name: "video_title", label: "Video title" },
+    { name: "video_source_url", label: "Video source URL" },
   ],
   "founder-drops": [
     { name: "title", label: "Title", required: true }, { name: "slug", label: "Slug", required: true },

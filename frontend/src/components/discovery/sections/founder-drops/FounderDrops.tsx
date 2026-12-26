@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Play } from "lucide-react";
 import SectionHeading from "@/components/shared/section-heading/SectionHeading";
@@ -34,7 +34,7 @@ export default function FounderDrops({ drops }: FounderDropsProps) {
               className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-tsl-surface transition-colors duration-300 hover:bg-tsl-surface-elevated"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-tsl-surface-elevated">
-                <Image
+                <SafeImage
                   src={drop.videoThumbnailUrl}
                   alt={drop.title}
                   fill
@@ -70,7 +70,7 @@ export default function FounderDrops({ drops }: FounderDropsProps) {
 
                 <div className="mt-auto flex items-center gap-3 pt-6">
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-tsl-surface-elevated">
-                    <Image
+                    <SafeImage
                       src={drop.avatarUrl}
                       alt={drop.founderName}
                       fill

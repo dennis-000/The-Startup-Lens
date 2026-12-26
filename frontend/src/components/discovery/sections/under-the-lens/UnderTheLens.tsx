@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
@@ -59,7 +59,7 @@ export default function UnderTheLens({ builders }: UnderTheLensProps) {
                     </span>
 
                     <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-tsl-surface lg:hidden">
-                      <Image
+                      <SafeImage
                         src={builder.avatarUrl}
                         alt={builder.displayName}
                         fill
@@ -106,7 +106,7 @@ export default function UnderTheLens({ builders }: UnderTheLensProps) {
                     transition={{ duration: PREVIEW_FADE_SECONDS }}
                     className="absolute inset-0"
                   >
-                    <Image
+                    <SafeImage
                       src={active.avatarUrl}
                       alt={active.displayName}
                       fill

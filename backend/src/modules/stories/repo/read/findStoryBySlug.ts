@@ -8,7 +8,7 @@ export const findStoryBySlug = async (
 ): Promise<Story | null> => {
   const result = await pool.query<StoryRow>(
     `SELECT id, title, slug, excerpt, content, cover_image_url,
-            youtube_video_id, author, category, reading_time, featured,
+            youtube_video_id, video_url, video_title, video_source_url, source_url, author, category, reading_time, featured,
             published, created_at, updated_at
      FROM stories
      WHERE slug = $1 AND published = true

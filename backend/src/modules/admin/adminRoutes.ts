@@ -38,8 +38,8 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
   },
   stories: {
     table: "stories", orderBy: "featured DESC, created_at DESC", searchColumns: ["title", "slug"],
-    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", youtube_video_id: "string", source_url: "string" },
-    createFields: { title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", featured: "boolean", published: "boolean", youtube_video_id: "string", source_url: "string" },
+    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string" },
+    createFields: { title: "string", slug: "string", excerpt: "string", content: "string", cover_image_url: "string", category: "string", reading_time: "number", featured: "boolean", published: "boolean", youtube_video_id: "string", video_url: "string", video_title: "string", video_source_url: "string", source_url: "string" },
     requiredOnCreate: ["title", "slug", "excerpt", "content"],
     deletable: true,
   },

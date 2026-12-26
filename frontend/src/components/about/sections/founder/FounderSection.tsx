@@ -4,7 +4,7 @@ import { SECTION_DEFAULTS } from "@/lib/content/siteContent";
 import { useSiteSection } from "@/lib/content/useSiteSection";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Users, ChevronDown } from "lucide-react";
 import SectionHeading from "@/components/shared/section-heading/SectionHeading";
@@ -54,7 +54,7 @@ export default function FounderSection() {
               <div className="absolute -left-3 -top-3 h-full w-full rounded-[28px] border-2 border-tsl-blue/40" />
               <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-tsl-surface-border bg-tsl-surface-elevated shadow-xl">
                 {content.founderImageUrl ? (
-                  <Image
+                  <SafeImage
                     src={content.founderImageUrl}
                     alt={`${content.founderName} — Founder of The Startup Lens`}
                     fill

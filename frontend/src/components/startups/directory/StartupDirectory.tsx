@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Heart, MapPin } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -117,7 +117,7 @@ export default function StartupDirectory({
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-tsl-surface lg:col-span-5 lg:aspect-auto lg:min-h-[320px]">
               {spotlight.coverImageUrl ? (
-                <Image
+                <SafeImage
                   src={spotlight.coverImageUrl}
                   alt={spotlight.name}
                   fill

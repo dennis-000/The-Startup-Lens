@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { Story } from "@/types";
@@ -28,7 +28,7 @@ export default function FeaturedStory({ story }: FeaturedStoryProps) {
             className="group grid overflow-hidden rounded-[32px] bg-tsl-surface-elevated lg:grid-cols-12"
           >
           <div className="relative min-h-[300px] overflow-hidden sm:min-h-[420px] lg:col-span-7">
-            <Image
+            <SafeImage
               src={story.coverImageUrl}
               alt=""
               fill
@@ -65,7 +65,7 @@ export default function FeaturedStory({ story }: FeaturedStoryProps) {
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="relative h-10 w-10 overflow-hidden rounded-full">
-                  <Image
+                  <SafeImage
                     src={story.author.avatarUrl}
                     alt=""
                     fill

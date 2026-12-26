@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import SectionHeading from "@/components/shared/section-heading/SectionHeading";
 import Reveal from "@/components/shared/motion/Reveal";
 
@@ -12,7 +12,7 @@ export default function WhyAfrica() {
       <div className="mx-auto w-full max-w-container px-6 sm:px-10 lg:px-16 xl:px-20">
         <Reveal>
           <div className="relative aspect-[16/9] overflow-hidden rounded-[32px] bg-tsl-surface sm:aspect-[21/9]">
-            <Image
+            <SafeImage
               src={AFRICA_IMAGE}
               alt="African founders and engineers collaborating in a workshop"
               fill

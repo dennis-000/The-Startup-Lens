@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, ArrowUpRight } from "lucide-react";
@@ -120,7 +120,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
           <div className="flex items-center justify-between pt-6 border-t border-tsl-dark-grey">
             <div className="flex items-center space-x-4">
               <div className="relative h-12 w-12 overflow-hidden rounded-full border border-tsl-dark-grey">
-                {drop.avatarUrl ? <Image unoptimized src={drop.avatarUrl} alt={drop.founderName} fill className="object-cover" /> : <span className="flex h-full items-center justify-center bg-[#12202F] font-semibold text-white" aria-hidden="true">{drop.founderName.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>}
+                {drop.avatarUrl ? <SafeImage unoptimized src={drop.avatarUrl} alt={drop.founderName} fill className="object-cover" /> : <span className="flex h-full items-center justify-center bg-[#12202F] font-semibold text-white" aria-hidden="true">{drop.founderName.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>}
               </div>
               <div>
                 <div className="lens-serif text-xl text-tsl-white">{drop.founderName}</div>

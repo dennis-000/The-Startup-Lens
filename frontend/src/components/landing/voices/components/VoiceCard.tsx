@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { Play, Quote } from "lucide-react";
 import type { FounderDrop } from "@/types";
@@ -14,7 +14,7 @@ export default function VoiceCard({ drop }: VoiceCardProps) {
 
       <div className="flex items-center gap-3">
         <div className="relative h-10 w-10 overflow-hidden rounded-full border border-white/10">
-          <Image unoptimized
+          <SafeImage unoptimized
             src={drop.avatarUrl}
             alt={drop.founderName}
             fill

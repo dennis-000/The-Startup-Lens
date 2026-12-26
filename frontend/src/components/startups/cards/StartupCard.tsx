@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Heart, MapPin, Volume2 } from "lucide-react";
 import type { PublicStartup } from "@/lib/api/public";
@@ -28,7 +28,7 @@ export default function StartupCard({
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-tsl-surface">
         {startup.coverImageUrl ? (
-          <Image
+          <SafeImage
             src={startup.coverImageUrl}
             alt={startup.name}
             fill
@@ -97,7 +97,7 @@ export default function StartupCard({
           {founder ? (
             <span className="flex min-w-0 items-center gap-3">
               <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-tsl-surface">
-                <Image
+                <SafeImage
                   src={founder.avatarUrl}
                   alt={founder.name}
                   fill

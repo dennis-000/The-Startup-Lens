@@ -3,7 +3,7 @@
 import { SECTION_DEFAULTS } from "@/lib/content/siteContent";
 import { useSiteSection } from "@/lib/content/useSiteSection";
 
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Compass, UserPlus } from "lucide-react";
@@ -24,7 +24,7 @@ export default function AboutMasthead() {
   return (
     <section className="relative overflow-hidden pb-14 pt-32 sm:pb-20 sm:pt-40">
       <div className="lens-fade-y absolute inset-0">
-        <Image
+        <SafeImage
           src={HERO_IMAGE}
           alt="The Startup Lens — builders at work"
           fill

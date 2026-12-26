@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import ShareButton from "@/components/shared/ShareButton";
 import { APP_URL } from "@/lib/site";
-import { fetchPublicStoryBySlug } from "@/lib/api/public";
+import { fetchPublicFounderDrops, fetchPublicStories, fetchPublicStoryBySlug } from "@/lib/api/public";
+import VideoEmbed from "@/components/shared/VideoEmbed";
 import Reveal from "@/components/shared/motion/Reveal";
 import ReadingProgress from "@/components/stories/detail/progress/ReadingProgress";
 
@@ -58,9 +59,13 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 
 export default async function StoryDetailPage({ params }: StoryDetailPageProps) {
   const { slug } = await params;
-  const story = await fetchPublicStoryBySlug(slug);
+  const [story, allStories, drops] = await Promise.all([fetchPublicStoryBySlug(slug), fetchPublicStories(), fetchPublicFounderDrops()]);
 
   if (!story) notFound();
+  const relatedStories = allStories.filter((item) => item.slug !== story.slug).slice(0, 3);
+  const relatedDrops = drops.slice(0, 3);
+  const videoUrl = story.videoUrl || (story.youtubeVideoId ? `https://www.youtube.com/watch?v=${story.youtubeVideoId}` : undefined);
+  const takeaways = [story.excerpt, ...story.content.split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !x.startsWith("Sources:")).slice(1, 3)];
 
   const publishedDate = new Date(story.createdAt).toLocaleDateString(
     "en-US",
@@ -134,46 +139,31 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
           </Reveal>
 
           <Reveal delay={0.1}>
-            {story.youtubeVideoId ? (
-              <div className="mt-10 overflow-hidden rounded-[2rem] border border-tsl-dark-grey bg-[#0A0A0A] shadow-[0_28px_60px_-30px_rgba(2,20,38,0.55)]">
-                <div className="relative aspect-video w-full bg-black">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${story.youtubeVideoId}?autoplay=1&mute=1&rel=0&modestbranding=1`}
-                    title={story.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="h-full w-full"
-                  />
+            {videoUrl ? (
+              <section aria-label="Watch the conversation" className="mt-10">
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-tsl-blue">Watch the conversation</p>
+                    <h2 className="mt-2 font-display text-2xl font-semibold text-tsl-white">{story.videoTitle || story.title}</h2>
+                    <p className="mt-1 text-sm text-tsl-grey">Source video — press play when you are ready. No autoplay.</p>
+                  </div>
+                  {(story.videoSourceUrl || videoUrl) && (
+                    <a href={story.videoSourceUrl || videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-tsl-blue hover:underline">
+                      Source <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-tsl-dark-grey/60 px-6 py-3.5 text-xs">
-                  <span className="font-sans tracking-[0.01em] text-tsl-grey">
-                    Episode playing &middot; Click sound icon in player to unmute
-                  </span>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${story.youtubeVideoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-sans font-bold tracking-[0.01em] text-tsl-blue hover:underline"
-                  >
-                    <span>Watch on YouTube</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </div>
+                <VideoEmbed videoUrl={videoUrl} thumbnailUrl={story.coverImageUrl} title={story.videoTitle || story.title} />
+              </section>
             ) : (
-              <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#12202F] shadow-[0_28px_60px_-30px_rgba(2,20,38,0.55)] sm:aspect-[16/8]">
-                {story.coverImageUrl ? (
-                <Image
-                  src={story.coverImageUrl}
-                  alt={story.title}
-                  fill
-                  priority
-                  unoptimized
-                  sizes="(max-width: 1280px) 100vw, 1200px"
-                  className="object-cover"
-                />
+              <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#12202F] sm:aspect-[16/8]">
+                {story.coverImageUrl?.trim() ? (
+                  <SafeImage src={story.coverImageUrl} alt={story.title} fill priority unoptimized sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center px-8 text-center font-display text-3xl font-semibold text-white">{story.title}</div>
+                  <div className="flex h-full flex-col items-center justify-center px-8 text-center">
+                    <p className="font-display text-3xl font-semibold text-white">{story.title}</p>
+                    <p className="mt-3 max-w-xl text-sm text-sky-100/80">Video conversation coming soon. Read the story below and explore related founder drops.</p>
+                  </div>
                 )}
               </div>
             )}
@@ -193,7 +183,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                   <div className="mt-4 flex items-center gap-3">
                     <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#12202F] font-semibold text-white">
                       {story.author.avatarUrl ? (
-                      <Image
+                      <SafeImage
                         src={story.author.avatarUrl}
                         alt={story.author.name}
                         fill
@@ -299,6 +289,26 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                 </div>
               </div>
             </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="lens-section-light pb-20">
+        <div className="mx-auto grid w-full max-w-container gap-10 px-6 sm:px-10 lg:grid-cols-2 lg:px-16 xl:px-20">
+          <div className="rounded-[1.75rem] border border-tsl-surface-border bg-tsl-surface-elevated p-7">
+            <h2 className="font-display text-2xl font-semibold text-tsl-white">Key takeaways</h2>
+            <ul className="mt-5 space-y-4 text-tsl-white-soft">
+              {takeaways.map((item) => <li key={item} className="border-l-2 border-tsl-blue pl-4 leading-relaxed">{item}</li>)}
+            </ul>
+            {story.sourceUrl && <a href={story.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-1.5 font-bold text-tsl-blue hover:underline">Original source <ArrowUpRight className="h-4 w-4" /></a>}
+          </div>
+          <div className="rounded-[1.75rem] border border-tsl-surface-border bg-tsl-surface-elevated p-7">
+            <h2 className="font-display text-2xl font-semibold text-tsl-white">Keep watching & reading</h2>
+            <div className="mt-5 space-y-4">
+              {relatedDrops.map((drop) => <Link key={drop.slug} href={`/founder-drops/${drop.slug}`} className="block rounded-2xl bg-white/[0.04] p-4 hover:bg-white/[0.08]"><span className="text-xs font-bold uppercase tracking-wide text-tsl-blue">Founder drop</span><span className="mt-1 block font-semibold text-tsl-white">{drop.title}</span><span className="text-sm text-tsl-grey">{drop.founderName} · {drop.startupName}</span></Link>)}
+              {relatedStories.map((item) => <Link key={item.slug} href={`/stories/${item.slug}`} className="block rounded-2xl bg-white/[0.04] p-4 hover:bg-white/[0.08]"><span className="text-xs font-bold uppercase tracking-wide text-tsl-blue">Story</span><span className="mt-1 block font-semibold text-tsl-white">{item.title}</span></Link>)}
+            </div>
+            <Link href="/submit" className="mt-6 inline-flex items-center gap-2 rounded-full bg-tsl-blue px-5 py-3 font-bold text-tsl-black">Be featured on The Startup Lens <ArrowUpRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
