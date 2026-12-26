@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/founder-drops" },
   title: "Founder Drops | The Startup Lens",
   description:
-    "Founder videos and interviews, linked to the original source.",
+    "Short clips from founder conversations, each leading to the full story and the startup behind it.",
   openGraph: {
     title: "Founder Drops | The Startup Lens",
     description: "Founders in their own words.",
@@ -50,6 +50,21 @@ export default async function FounderDropsPage() {
           <p className="text-tsl-white-soft text-lg sm:text-xl font-sans leading-relaxed">
             {content.description}
           </p>
+          <p className="max-w-2xl font-sans text-base leading-relaxed text-tsl-grey">
+            A Founder Drop is a short clip pulled from a longer founder
+            conversation — one hard lesson, in the founder&apos;s own words.
+            Watch the clip, then follow the link on each drop to read the full
+            story and explore the startup behind it.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/submit" className="lens-btn lens-btn-primary">
+              Submit your founder drop
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link href="/stories" className="lens-btn lens-btn-secondary">
+              Read full stories
+            </Link>
+          </div>
         </div>
 
         {drops.length === 0 ? (
@@ -64,14 +79,17 @@ export default async function FounderDropsPage() {
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {drops.map((drop) => (
-            <Link
+            <article
               key={drop.id}
-              href={`/founder-drops/${drop.slug}`}
-              className="surface-card group flex flex-col justify-between overflow-hidden border border-tsl-dark-grey transition-all duration-300 hover:border-tsl-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue focus-visible:ring-offset-2 focus-visible:ring-offset-tsl-black"
+              className="surface-card group flex flex-col justify-between overflow-hidden border border-tsl-dark-grey transition-all duration-300 hover:border-tsl-blue/60"
             >
               <div>
 
-                <div className="relative h-52 w-full bg-tsl-surface overflow-hidden">
+                <Link
+                  href={`/founder-drops/${drop.slug}`}
+                  aria-label={`Watch founder drop: ${drop.title}`}
+                  className="relative block h-52 w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue"
+                >
                   <SafeImage unoptimized
                     src={drop.videoThumbnailUrl}
                     alt=""
@@ -86,15 +104,19 @@ export default async function FounderDropsPage() {
                     </div>
                   </div>
 
-                  <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-[#0A0F18]/90 px-3 py-1.5 font-sans text-xs font-medium text-sky-200 backdrop-blur">
-                    <Clock className="w-3 h-3" />
-                    <span>{drop.duration}</span>
-                  </div>
-                </div>
+                  {drop.duration ? (
+                    <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-[#0A0F18]/90 px-3 py-1.5 font-sans text-xs font-medium text-sky-200 backdrop-blur">
+                      <Clock className="w-3 h-3" />
+                      <span>{drop.duration}</span>
+                    </div>
+                  ) : null}
+                </Link>
 
                 <div className="p-6 space-y-4">
                   <h2 className="font-display text-xl font-bold tracking-tight text-tsl-white group-hover:text-tsl-blue transition-colors">
-                    {drop.title}
+                    <Link href={`/founder-drops/${drop.slug}`} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue">
+                      {drop.title}
+                    </Link>
                   </h2>
 
                   <blockquote className="border-l-2 border-sky-300/60 pl-3 text-base leading-relaxed text-tsl-white-soft/90">
@@ -102,6 +124,26 @@ export default async function FounderDropsPage() {
                   </blockquote>
                 </div>
               </div>
+
+              {(drop.storySlug || drop.startupSlug || drop.sourceUrl) ? (
+                <div className="flex flex-wrap gap-x-5 gap-y-1 px-6 pb-2">
+                  {drop.storySlug ? (
+                    <Link href={`/stories/${drop.storySlug}`} className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
+                      Read the full story <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : null}
+                  {drop.startupSlug ? (
+                    <Link href={`/startups/${drop.startupSlug}`} className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
+                      Explore {drop.startupName} <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : null}
+                  {drop.sourceUrl ? (
+                    <a href={drop.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
+                      Original source <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div className="p-6 pt-0 border-t border-tsl-dark-grey/60 mt-4 flex items-center justify-between">
                 <div className="flex items-center space-x-3 pt-4">
@@ -114,14 +156,30 @@ export default async function FounderDropsPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 text-tsl-grey group-hover:text-tsl-blue transition-colors">
+                <Link href={`/founder-drops/${drop.slug}`} aria-label={`Open founder drop: ${drop.title}`} className="inline-flex min-h-11 min-w-11 items-center justify-center pt-4 text-tsl-grey transition-colors group-hover:text-tsl-blue">
                   <ArrowUpRight className="w-4 h-4" />
-                </div>
+                </Link>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
         )}
+
+        <section className="surface-card flex flex-col items-start justify-between gap-5 border border-tsl-dark-grey p-8 sm:flex-row sm:items-center sm:p-10">
+          <div className="space-y-2">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-tsl-white">
+              Building something? Share your drop.
+            </h2>
+            <p className="max-w-xl font-sans text-sm leading-relaxed text-tsl-grey">
+              Send us a short clip or your story and we&apos;ll review it for a
+              Founder Drop linked to your full story and startup profile.
+            </p>
+          </div>
+          <Link href="/submit" className="lens-btn lens-btn-primary shrink-0">
+            Submit your story
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </section>
       </div>
     </main>
   );

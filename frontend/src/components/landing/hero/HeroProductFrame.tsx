@@ -257,7 +257,7 @@ export default function HeroProductFrame({
                       &ldquo;{drop.quote}&rdquo;
                     </p>
                     <p className="mt-2 text-[9px] text-white/30">
-                      {drop.founderName} · {drop.duration}
+                      {drop.founderName}{drop.duration ? ` · ${drop.duration}` : ""}
                     </p>
                   </div>
                 ) : null}

@@ -34,6 +34,17 @@ export default function VideoEmbed({
 }) {
   const [playing, setPlaying] = useState(false);
   const embed = videoUrl ? embedUrl(videoUrl) : null;
+  const isDirectFile = Boolean(
+    videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)
+  );
+
+  if (playing && isDirectFile && videoUrl) {
+    return (
+      <div className="relative aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black">
+        <video src={videoUrl} title={title} controls autoPlay playsInline className="h-full w-full" />
+      </div>
+    );
+  }
 
   if (playing && embed) {
     return (
@@ -67,7 +78,7 @@ export default function VideoEmbed({
   const className =
     "group relative block aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-tsl-surface text-left";
 
-  if (embed) {
+  if (embed || isDirectFile) {
     return (
       <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} className={className}>
         {inner}

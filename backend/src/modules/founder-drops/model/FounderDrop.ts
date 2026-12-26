@@ -12,6 +12,12 @@ export type FounderDrop = {
   avatarUrl: string;
   videoThumbnailUrl: string;
   videoUrl?: string;
+  // External source of the clip (e.g. the original YouTube/podcast page).
+  sourceUrl?: string;
+  // Slug of the linked story page (/stories/[slug]); '' when unlinked.
+  storySlug: string;
+  // Slug of the linked startup page (/startups/[slug]); '' when unlinked.
+  startupSlug: string;
   duration: string;
   createdAt: IsoDateTimeString;
 };

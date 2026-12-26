@@ -11,6 +11,9 @@ export type FounderDropRow = {
   avatar_url: string;
   video_thumbnail_url: string;
   video_url: string | null;
+  source_url?: string | null;
+  story_slug?: string | null;
+  startup_slug?: string | null;
   duration: string;
   created_at: Date;
 };
@@ -27,6 +30,9 @@ export const mapFounderDropRow = (row: FounderDropRow): FounderDrop => {
     avatarUrl: row.avatar_url,
     videoThumbnailUrl: row.video_thumbnail_url,
     ...(row.video_url ? { videoUrl: row.video_url } : {}),
+    ...(row.source_url ? { sourceUrl: row.source_url } : {}),
+    storySlug: row.story_slug ?? "",
+    startupSlug: row.startup_slug ?? "",
     duration: row.duration,
     createdAt: row.created_at.toISOString(),
   };

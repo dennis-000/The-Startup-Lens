@@ -75,7 +75,8 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-1.5 text-tsl-grey">
               <li>Account and profile details (name, email address, role, city/country, bio, profile picture)</li>
               <li>Startup details you submit (name, sector, stage, problem and solution)</li>
-              <li>Milestones, stories, submissions, contact messages and newsletter email</li>
+              <li>Milestones, stories, submissions and contact messages</li>
+              <li>Newsletter details (email address, optional name, signup source, and whether you confirmed or unsubscribed)</li>
               <li>Basic technical data needed to run and secure the site</li>
             </ul>
           </section>
@@ -91,10 +92,30 @@ export default function PrivacyPage() {
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-tsl-white">
-              4. Corrections, claims and deletion
+              4. Newsletter (double opt-in)
             </h2>
             <p>
-              To correct, claim or remove a profile or listing, or to delete your account and personal data, contact us through the contact page or at <span className="text-tsl-blue font-sans"><a href="mailto:thestartuplens2@gmail.com" className="text-tsl-blue hover:underline break-all">thestartuplens2@gmail.com</a></span>. We will respond promptly and honour deletion requests, keeping only records we must retain by law.
+              Our newsletter uses double opt-in. When you sign up, we store your
+              email address (and your name, if you give one) as <em>pending</em> and
+              send a confirmation email from thestartuplens1@gmail.com. You only
+              receive the newsletter after you click the confirmation link in that
+              email. If you never confirm, we do not send you newsletter issues.
+            </p>
+            <p>
+              Every newsletter email includes an unsubscribe link. Unsubscribing
+              stops future issues; we keep a minimal record of your unsubscribe so
+              we do not email you again by mistake. You can also ask us to delete
+              your newsletter record entirely using the contact details below. We
+              do not sell or rent our subscriber list.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-tsl-white">
+              5. Corrections, claims and deletion
+            </h2>
+            <p>
+              To correct, claim or remove a profile or listing, or to delete your account and personal data, contact us through the contact page or at <span className="text-tsl-blue font-sans"><a href="mailto:thestartuplens1@gmail.com" className="text-tsl-blue hover:underline break-all">thestartuplens1@gmail.com</a></span>. We will respond promptly and honour deletion requests, keeping only records we must retain by law.
             </p>
           </section>
         </div>

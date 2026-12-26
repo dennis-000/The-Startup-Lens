@@ -45,8 +45,8 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
   },
   "founder-drops": {
     table: "founder_drops", orderBy: "featured DESC, created_at DESC", searchColumns: ["title", "founder_name", "startup_name"],
-    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string" },
-    createFields: { title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", featured: "boolean", published: "boolean" },
+    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string" },
+    createFields: { title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string", featured: "boolean", published: "boolean" },
     requiredOnCreate: ["title", "slug", "quote", "founder_name", "founder_role", "startup_name"],
     deletable: true,
   },
@@ -66,8 +66,8 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
     patchFields: {}, deletable: true,
   },
   newsletter: {
-    table: "newsletter_subscribers", orderBy: "created_at DESC", searchColumns: ["email", "source"],
-    patchFields: {}, deletable: true,
+    table: "newsletter_subscribers", orderBy: "created_at DESC", searchColumns: ["email", "name", "source", "status"],
+    patchFields: { name: "string" }, deletable: true,
   },
 };
 
@@ -99,9 +99,42 @@ const pickFields = (body: Record<string, unknown>, fields: Record<string, FieldT
 };
 
 const stripSecrets = (entity: string, row: Record<string, unknown>): Record<string, unknown> => {
-  if (entity !== "users") return row;
-  const { password_hash: _ignored, ...rest } = row;
-  return rest;
+  if (entity === "users") {
+    const { password_hash: _ignored, ...rest } = row;
+    return rest;
+  }
+  if (entity === "newsletter") {
+    // Token hashes must never leave the API, even to admins.
+    const {
+      confirm_token_hash: _confirm,
+      unsubscribe_token_hash: _unsubscribe,
+      ...rest
+    } = row;
+    return rest;
+  }
+  return row;
+};
+
+// The frontend sends camelCase for founder-drop links; the generic admin
+// allowlist is snake_case. Accept both, snake_case wins if both are sent.
+const normalizeAdminBody = (
+  entity: string,
+  body: Record<string, unknown>,
+): Record<string, unknown> => {
+  if (entity !== "founder-drops") return body;
+  const aliases: Record<string, string> = {
+    storySlug: "story_slug",
+    startupSlug: "startup_slug",
+    sourceUrl: "source_url",
+  };
+  const normalized = { ...body };
+  for (const [camel, snake] of Object.entries(aliases)) {
+    if (normalized[snake] === undefined && normalized[camel] !== undefined) {
+      normalized[snake] = normalized[camel];
+    }
+    delete normalized[camel];
+  }
+  return normalized;
 };
 
 export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
@@ -128,6 +161,9 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
           (SELECT COUNT(*) FROM story_submissions WHERE status = 'pending') AS pending_story_submissions,
           (SELECT COUNT(*) FROM contact_messages) AS contact_messages,
           (SELECT COUNT(*) FROM newsletter_subscribers) AS newsletter_subscribers,
+          (SELECT COUNT(*) FROM newsletter_subscribers WHERE status = 'active') AS newsletter_active_subscribers,
+          (SELECT COUNT(*) FROM newsletter_subscribers WHERE status = 'pending') AS newsletter_pending_subscribers,
+          (SELECT COUNT(*) FROM newsletter_campaigns) AS newsletter_campaigns,
           (SELECT COUNT(*) FROM site_content) AS site_content_sections,
           (SELECT COUNT(*) FROM media_assets) AS media_assets
       `);
@@ -135,7 +171,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
         `SELECT id, email, display_name, provider, role, created_at FROM users ORDER BY created_at DESC LIMIT 8`,
       );
       const overview = Object.fromEntries(
-        Object.entries(counts.rows[0] ?? {}).map(([key, value]) => [key, Number(value)]),
+        Object.entries(counts.rows[0] ?? {}).map(([key, value]) => [key, Number(value ?? 0)]),
       );
       res.json(successEnvelope({
         httpStatus: 200, message: "Admin overview loaded",
@@ -297,7 +333,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
       const entity = String(req.params.entity);
       const config = configFor(entity);
       if (!config.createFields) throw new AppError({ statusCode: 400, code: "ADMIN_CREATE_UNSUPPORTED", message: `Creating ${entity} here is not supported` });
-      const body = parseJsonObject(req.body);
+      const body = normalizeAdminBody(entity, parseJsonObject(req.body));
       for (const field of config.requiredOnCreate ?? []) {
         if (typeof body[field] !== "string" || !(body[field] as string).trim()) {
           throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: `${field} is required`, errors: { [field]: ["Required"] } });
@@ -308,7 +344,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
       const defaults: Record<string, Record<string, unknown>> = {
         stories: { category: "founder", reading_time: 4, cover_image_url: "", author: JSON.stringify({ name: "The Startup Lens", role: "Editorial", avatarUrl: "" }) },
         startups: { problem: "", solution: "", category: "AI", stage: "Launched", status: "published", founders: "[]" },
-        "founder-drops": { avatar_url: "", video_thumbnail_url: "", duration: "" },
+        "founder-drops": { avatar_url: "", video_thumbnail_url: "", duration: "", story_slug: "", startup_slug: "" },
         events: { time: "", type: "In-Person", category: "Meetup", flyer_url: "", registration_url: "", registration_platform: "" },
       };
       for (const [field, value] of Object.entries(defaults[entity] ?? {})) {
@@ -340,7 +376,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
       if (entity === "users" && req.auth?.id === id && parseJsonObject(req.body).role === "builder") {
         throw new AppError({ statusCode: 400, code: "ADMIN_SELF_DEMOTE", message: "You cannot remove your own admin access" });
       }
-      const [columns, values] = pickFields(parseJsonObject(req.body), config.patchFields);
+      const [columns, values] = pickFields(normalizeAdminBody(entity, parseJsonObject(req.body)), config.patchFields);
       if (columns.length === 0) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "No editable fields supplied" });
       const assignments = columns.map((column, i) => `${column} = $${i + 2}`).join(", ");
       const touch = ["builders", "startups", "stories"].includes(entity) ? ", updated_at = now()" : "";

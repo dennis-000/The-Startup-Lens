@@ -47,10 +47,12 @@ export default function FounderDrops({ drops }: FounderDropsProps) {
                   Drop {String(index + 1).padStart(ORDER_MIN_LENGTH, "0")}
                 </span>
 
-                <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-tsl-black/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-tsl-white backdrop-blur-sm">
-                  <Clock className="h-3 w-3 text-tsl-blue" />
-                  {drop.duration}
-                </span>
+                {drop.duration ? (
+                  <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-tsl-black/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-tsl-white backdrop-blur-sm">
+                    <Clock className="h-3 w-3 text-tsl-blue" />
+                    {drop.duration}
+                  </span>
+                ) : null}
 
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tsl-black/75 text-tsl-blue backdrop-blur-sm transition-colors duration-300 group-hover:bg-tsl-blue group-hover:text-tsl-black">

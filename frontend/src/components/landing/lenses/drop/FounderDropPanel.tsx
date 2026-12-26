@@ -45,9 +45,11 @@ export default function FounderDropPanel({ drop }: FounderDropPanelProps) {
             {drop.founderRole} · {drop.startupName}
           </p>
         </div>
-        <span className="ml-auto rounded-full bg-white/[0.04] px-2.5 py-1 text-[9px] tracking-[0.01em] text-white/40">
-          {drop.duration}
-        </span>
+        {drop.duration ? (
+          <span className="ml-auto rounded-full bg-white/[0.04] px-2.5 py-1 text-[9px] tracking-[0.01em] text-white/40">
+            {drop.duration}
+          </span>
+        ) : null}
       </div>
 
       <div className="rounded-3xl bg-tsl-blue/[0.05] p-6 sm:p-8">

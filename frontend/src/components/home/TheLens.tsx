@@ -122,7 +122,7 @@ export default function TheLens({ story, drop, totalStories }: TheLensProps) {
                   <Volume2 className="w-3 h-3 text-tsl-blue" />
                   <span>FOUNDER DROP</span>
                 </span>
-                <span className="text-[11px] font-mono text-tsl-grey">{drop.duration}</span>
+                {drop.duration ? <span className="text-[11px] font-mono text-tsl-grey">{drop.duration}</span> : null}
               </div>
 
               <blockquote className="font-display text-lg sm:text-xl font-bold uppercase tracking-tight text-tsl-white leading-snug">

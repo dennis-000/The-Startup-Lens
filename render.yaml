@@ -11,7 +11,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CORS_ORIGIN
-        value: https://the-startup-lens.vercel.app,http://localhost:3000,http://localhost
+        value: https://the-startup-lens-bice.vercel.app,https://the-startup-lens.vercel.app,http://localhost:3000,http://localhost
       - key: ADMIN_EMAILS
         value: asiedudennis30@gmail.com,thestartuplens2@gmail.com
       - key: COOKIE_SECURE
@@ -25,4 +25,45 @@ services:
         sync: false
       # Paste the same Google OAuth web client ID used by the frontend.
       - key: GOOGLE_CLIENT_ID
+        sync: false
+      # Newsletter (see docs/newsletter-automation.md). SMTP_PASS is a
+      # Google App Password for the official inbox, pasted in Render only.
+      - key: APP_URL
+        value: https://the-startup-lens-bice.vercel.app
+      - key: API_URL
+        value: https://the-startup-lens-api.onrender.com
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: thestartuplens1@gmail.com
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        value: thestartuplens1@gmail.com
+      - key: SMTP_REPLY_TO
+        value: thestartuplens1@gmail.com
+      # Long random secret; paste the SAME value on the cron job below.
+      - key: NEWSLETTER_CRON_SECRET
+        sync: false
+  # Weekly digest: Mondays 07:00 UTC (Africa/Accra is UTC+0 year-round).
+  # Calls the API automation endpoint, which is idempotent per ISO week
+  # and sends nothing when there is no new content since the last digest.
+  - type: cron
+    name: the-startup-lens-weekly-digest
+    runtime: node
+    plan: starter
+    schedule: "0 7 * * 1"
+    buildCommand: "true"
+    startCommand: >-
+      curl --fail --silent --show-error -X POST
+      "$API_URL/api/newsletter/automation/weekly-digest"
+      -H "Content-Type: application/json"
+      -H "x-cron-secret: $NEWSLETTER_CRON_SECRET"
+      -d '{}'
+    envVars:
+      - key: API_URL
+        value: https://the-startup-lens-api.onrender.com
+      - key: NEWSLETTER_CRON_SECRET
         sync: false

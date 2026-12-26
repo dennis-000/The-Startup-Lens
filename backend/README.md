@@ -143,7 +143,16 @@ Founder drops return `data.drops` on list and `data.drop` on detail. The fronten
 | --- | --- | --- | --- |
 | `POST` | `/submissions` | Public | Startup or story submission |
 | `POST` | `/contact` | Public | Contact message |
-| `POST` | `/newsletter` | Public | Newsletter subscribe, idempotent for an existing email |
+| `POST` | `/newsletter` | Public | Double opt-in subscribe `{email, name?, source, consent, website}` (honeypot) |
+| `GET/POST` | `/newsletter/confirm` | Public | Confirm subscription with the emailed token |
+| `GET/POST` | `/newsletter/unsubscribe` | Public | Unsubscribe with the emailed token (idempotent) |
+| `POST` | `/newsletter/automation/weekly-digest` | `x-cron-secret` header | Idempotent weekly digest of new content |
+| `GET` | `/admin/newsletter/status` | Admin | Subscriber/campaign/delivery counts + mailer status |
+| `GET/DELETE` | `/admin/newsletter/subscribers[/export|/:id]` | Admin | Search, CSV export, delete subscribers |
+| `GET/POST/PATCH/DELETE` | `/admin/newsletter/campaigns[/:id]` | Admin | Campaign CRUD |
+| `POST` | `/admin/newsletter/campaigns/:id/preview|test|queue|send` | Admin | Preview, test send, queue, batched send |
+| `GET` | `/admin/newsletter/campaigns/:id/deliveries`, `/admin/newsletter/deliveries` | Admin | Delivery history |
+| `POST` | `/admin/newsletter/generate-weekly-digest` | Admin | Generate this week's digest (draft unless `send: true`) |
 
 ## Response envelope
 
@@ -237,3 +246,14 @@ Each capability splits into small `controller`, `service`, `repo`, `mappers`, an
 - `GET /api/admin/overview` and `GET/PATCH/POST/DELETE /api/admin/:entity[/:id]` are admin-only (`role = 'admin'`, checked against the database on every request). Entities: users, builders, startups, stories, founder-drops, events, submissions, contact, newsletter. Featured/published/status/role changes and content creation for stories, founder drops and events are supported; deletes require confirmation in the dashboard UI.
 - `GET /api/site-content` is public. `PUT/DELETE /api/site-content/:key` are admin-only and store structured JSON per page section in `site_content`. The homepage hero, footer and contact page read it with built-in fallbacks, so an empty table renders the current site unchanged.
 - Admin bootstrap: set `ADMIN_EMAILS` (comma-separated) on the backend. Listed emails are promoted to admin only after Google verifies ownership during Google sign-in; email/password signup never grants admin; no personal email is hardcoded in application logic.
+
+
+## Newsletter
+
+Double opt-in subscriptions, campaigns with queued deliveries, and an
+idempotent weekly digest, sent via nodemailer from the official inbox
+`thestartuplens1@gmail.com`. Without `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`
+nothing is reported as sent: signups stay `pending` and campaigns queue.
+Founder drops expose `storySlug`, `startupSlug` and `sourceUrl`.
+Full setup (Gmail App Password, Render env, weekly cron):
+[`../docs/newsletter-automation.md`](../docs/newsletter-automation.md).

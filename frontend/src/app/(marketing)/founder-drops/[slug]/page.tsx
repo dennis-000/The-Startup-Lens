@@ -4,11 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, ArrowUpRight } from "lucide-react";
 import VideoEmbed from "@/components/shared/VideoEmbed";
+import ShareButton from "@/components/shared/ShareButton";
 import { APP_URL } from "@/lib/site";
 import {
   fetchPublicBuilders,
   fetchPublicFounderDropBySlug,
   fetchPublicFounderDrops,
+  fetchPublicStartupBySlug,
+  fetchPublicStoryBySlug,
 } from "@/lib/api/public";
 
 interface FounderDropPageProps {
@@ -68,7 +71,12 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
     (b) => b.displayName.toLowerCase() === drop.founderName.toLowerCase()
   );
 
-  const relatedDrops = allDrops.filter((d) => d.id !== drop.id);
+  const [relatedStory, relatedStartup] = await Promise.all([
+    drop.storySlug ? fetchPublicStoryBySlug(drop.storySlug) : Promise.resolve(null),
+    drop.startupSlug ? fetchPublicStartupBySlug(drop.startupSlug) : Promise.resolve(null),
+  ]);
+
+  const relatedDrops = allDrops.filter((d) => d.id !== drop.id).slice(0, 4);
 
   const videoSchema = {
     "@context": "https://schema.org",
@@ -106,16 +114,28 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
 
         <div className="space-y-6">
           <div className="flex items-center space-x-4 text-xs font-sans text-tsl-blue">
-            <span className="lens-eyebrow">Founder drop · Raw lesson</span>
-            <span className="flex items-center space-x-1.5 text-tsl-grey">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{drop.duration}</span>
-            </span>
+            <span className="lens-eyebrow">Founder drop · Short clip</span>
+            {drop.duration ? (
+              <span className="flex items-center space-x-1.5 text-tsl-grey">
+                <Clock className="w-3.5 h-3.5" />
+                <span>{drop.duration}</span>
+              </span>
+            ) : null}
           </div>
 
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-tsl-white leading-tight">
             {drop.title}
           </h1>
+
+          <p className="max-w-3xl font-sans text-base leading-relaxed text-tsl-grey">
+            This is a short clip from a longer founder conversation — one lesson
+            in {drop.founderName}&apos;s own words. Press play to watch, then
+            follow the links below to the full story and the startup behind it.
+          </p>
+
+          <div className="max-w-xs">
+            <ShareButton title={drop.title} text={drop.quote} label="Share this drop" />
+          </div>
 
           <div className="flex items-center justify-between pt-6 border-t border-tsl-dark-grey">
             <div className="flex items-center space-x-4">
@@ -153,6 +173,70 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
           </blockquote>
         </div>
 
+        {(drop.storySlug || drop.startupSlug || drop.sourceUrl) ? (
+          <section className="space-y-5">
+            <h2 className="font-display text-xl font-bold tracking-tight text-tsl-white">
+              Go deeper: the full <span className="lens-serif lens-highlight">story</span>
+            </h2>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {drop.storySlug ? (
+                <Link href={`/stories/${drop.storySlug}`} className="surface-card group space-y-2 border border-tsl-dark-grey p-6 transition-colors hover:border-tsl-blue">
+                  <p className="font-sans text-xs font-semibold uppercase tracking-wider text-tsl-blue">Full story</p>
+                  <p className="font-display text-lg font-bold text-tsl-white group-hover:text-tsl-blue">
+                    {relatedStory?.title ?? "Read the full story behind this clip"}
+                  </p>
+                  {relatedStory?.excerpt ? (
+                    <p className="line-clamp-3 font-sans text-sm leading-relaxed text-tsl-grey">{relatedStory.excerpt}</p>
+                  ) : (
+                    <p className="font-sans text-sm text-tsl-grey">The longer conversation this drop was pulled from.</p>
+                  )}
+                  <span className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue">
+                    Read the full story <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ) : null}
+              {drop.startupSlug ? (
+                <Link href={`/startups/${drop.startupSlug}`} className="surface-card group space-y-2 border border-tsl-dark-grey p-6 transition-colors hover:border-tsl-blue">
+                  <p className="font-sans text-xs font-semibold uppercase tracking-wider text-tsl-blue">Related startup</p>
+                  <p className="font-display text-lg font-bold text-tsl-white group-hover:text-tsl-blue">
+                    {relatedStartup?.name ?? drop.startupName}
+                  </p>
+                  <p className="line-clamp-3 font-sans text-sm leading-relaxed text-tsl-grey">
+                    {relatedStartup?.tagline ?? relatedStartup?.description ?? `Explore ${drop.startupName} on the Startup Index.`}
+                  </p>
+                  <span className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue">
+                    Explore the startup <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ) : null}
+            </div>
+            {drop.sourceUrl ? (
+              <p className="font-sans text-sm text-tsl-grey">
+                Clip source:{" "}
+                <a href={drop.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-tsl-blue hover:underline">
+                  Watch the original source <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        <section className="surface-card flex flex-col items-start justify-between gap-5 border border-tsl-dark-grey p-8 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-tsl-white">
+              Got a lesson worth dropping?
+            </h2>
+            <p className="max-w-xl font-sans text-sm leading-relaxed text-tsl-grey">
+              Submit your story or a short clip and we&apos;ll review it for a
+              Founder Drop linked to your full story and startup.
+            </p>
+          </div>
+          <Link href="/submit" className="lens-btn lens-btn-primary shrink-0">
+            Submit your story
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </section>
+
         <div className="pt-12 border-t border-tsl-dark-grey/60 space-y-6">
           <h3 className="font-display text-xl font-bold tracking-tight text-tsl-white">
             More founder <span className="lens-serif lens-highlight">drops</span>
@@ -164,7 +248,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
                 href={`/founder-drops/${d.slug}`}
                 className="surface-card p-5 border border-tsl-dark-grey hover:border-tsl-blue transition-colors group space-y-2"
               >
-                <div className="text-xs font-sans text-tsl-blue">{d.duration} • {d.founderName}</div>
+                <div className="text-xs font-sans text-tsl-blue">{d.duration ? `${d.duration} • ` : ""}{d.founderName}</div>
                 <div className="font-display text-base font-bold text-tsl-white group-hover:text-tsl-blue transition-colors">
                   {d.title}
                 </div>

@@ -7,6 +7,8 @@ import { submitContactApi } from "@/lib/api/intake";
 import { fetchSiteContentApi } from "@/lib/api/admin";
 import { CONTACT_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
 import SocialLinks from "@/components/shared/SocialLinks";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
+import { OFFICIAL_EMAIL } from "@/lib/site";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -76,8 +78,8 @@ export default function ContactPage() {
                 <p className="text-xs text-tsl-grey font-sans leading-relaxed">
                   Building something, spotted a builder we should document, or need a correction?
                 </p>
-                <a href={`mailto:${content.editorialEmail}`} className="inline-flex min-h-11 items-center break-all text-sm font-sans text-tsl-blue pt-1 hover:underline">
-                  {content.editorialEmail}
+                <a href={`mailto:${OFFICIAL_EMAIL}`} className="inline-flex min-h-11 items-center break-all text-sm font-sans text-tsl-blue pt-1 hover:underline">
+                  {OFFICIAL_EMAIL}
                 </a>
               </div>
 
@@ -88,8 +90,8 @@ export default function ContactPage() {
                 <p className="text-xs text-tsl-grey font-sans leading-relaxed">
                   For event organisers, accelerators, universities and brands. Event coverage from GH₵800; tell us the date, location and budget.
                 </p>
-                <a href={`mailto:${content.partnershipsEmail}`} className="inline-flex min-h-11 items-center break-all text-sm font-sans text-tsl-blue pt-1 hover:underline">
-                  {content.partnershipsEmail}
+                <a href={`mailto:${OFFICIAL_EMAIL}`} className="inline-flex min-h-11 items-center break-all text-sm font-sans text-tsl-blue pt-1 hover:underline">
+                  {OFFICIAL_EMAIL}
                 </a>
               </div>
 
@@ -222,6 +224,20 @@ export default function ContactPage() {
             )}
           </div>
         </div>
+
+        <section className="surface-card space-y-4 border border-tsl-dark-grey p-6 sm:p-8">
+          <div className="space-y-2">
+            <h2 className="font-display text-xl font-bold text-tsl-white">
+              Or get the newsletter
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-tsl-grey font-sans">
+              Founder stories, drops and events by email. We&apos;ll send a
+              confirmation link from {OFFICIAL_EMAIL} first — click it to confirm
+              your subscription (double opt-in). Unsubscribe anytime.
+            </p>
+          </div>
+          <NewsletterForm source="contact" className="max-w-2xl" />
+        </section>
       </div>
     </main>
   );

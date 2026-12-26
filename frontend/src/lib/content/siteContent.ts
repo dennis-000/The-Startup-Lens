@@ -59,8 +59,8 @@ export const CONTACT_DEFAULTS: ContactContent = {
   headlineLead: "Contact the",
   headlineHighlight: "team.",
   description: "Story tips, partnership enquiries, event coverage, or a correction — write to us and we will reply.",
-  editorialEmail: "thestartuplens2@gmail.com",
-  partnershipsEmail: "thestartuplens2@gmail.com",
+  editorialEmail: "thestartuplens1@gmail.com",
+  partnershipsEmail: "thestartuplens1@gmail.com",
 };
 
 export function resolveContent<T extends object>(defaults: T, remote?: Record<string, unknown> | null): T {
@@ -99,7 +99,7 @@ export const SITE_CONTENT_SECTIONS: { key: string; label: string; fields: string
   { key: "about.founder", label: "About · Founder & team", fields: ["eyebrow", "headlineLead", "headlineHighlight", "founderName", "founderRole", "founderBio", "founderImageUrl"] , preview: "/about" },
   { key: "about.pillars", label: "About · Pillars", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/about" },
   { key: "about.cta", label: "About · CTA", fields: ["headlineLead", "headlineHighlight", "description", "ctaLabel", "ctaHref"] , preview: "/about" },
-  { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description", "editorialEmail", "partnershipsEmail"] , preview: "/contact" },
+  { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/contact" },
   { key: "global.footer", label: "Footer", fields: ["headlineLead", "headlineHighlight", "subcopy", "blurb", "badge"] , preview: "/" },
   { key: "global.nav", label: "Navigation", fields: ["ctaLabel", "ctaHref"] , preview: "/" },
 ];
@@ -153,7 +153,7 @@ export const SECTION_DEFAULTS: Record<string, SectionContent> = {
   "startups.masthead": section({ eyebrow: "The Index", headlineLead: "Ideas shaping", headlineHighlight: "everyday life.", description: "The problems people live with, the founders building around them, and the reality on the ground." }),
   "startups.cta": section({ eyebrow: "Put it on the index", headlineLead: "Building something people need?", description: "Add your venture to the index and show the problem, the people, and the reality behind the build.", ctaLabel: "Submit your startup", ctaHref: "/submit" }),
   "events.page": section({ eyebrow: "Events", headlineLead: "Events worth", headlineHighlight: "showing up for.", description: "Startup, tech and business gatherings we are tracking and covering — starting in Accra." }),
-  "founderDrops.page": section({ eyebrow: "Founder Drops", headlineLead: "Founders,", headlineHighlight: "in their own words.", description: "Short founder videos and interviews, linked to the original source." }),
+  "founderDrops.page": section({ eyebrow: "Founder Drops", headlineLead: "Founders,", headlineHighlight: "in their own words.", description: "Short clips from founder conversations — a lesson in under a few minutes, each leading to the full story and the startup behind it." }),
   "discover.page": section({ eyebrow: "Services", headlineLead: "Coverage that", headlineHighlight: "builders can use.", description: "Event coverage, founder profiles and partnership content — produced by The Startup Lens, clearly labelled.", ctaLabel: "Book a discovery call", ctaHref: "/contact" }),
   "discover.services": section({ eyebrow: "What we offer", headlineLead: "Pick the coverage", headlineHighlight: "that fits.", description: "Editorial coverage is never for sale. Paid work is production and clearly labelled featured placement." }),
   "community.page": section({ eyebrow: "Community", headlineLead: "Builders,", headlineHighlight: "in conversation.", description: "Our community lives on WhatsApp — daily engagement, event notes and builder introductions." }),

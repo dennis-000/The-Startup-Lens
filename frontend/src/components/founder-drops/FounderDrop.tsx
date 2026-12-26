@@ -68,7 +68,7 @@ export default function FounderDrop({ drop }: FounderDropProps) {
 
             <div className="absolute bottom-4 left-4 flex items-center space-x-2 bg-tsl-black/80 backdrop-blur-md px-3 py-1 border border-tsl-dark-grey text-xs font-mono text-tsl-white">
               <Volume2 className="w-3.5 h-3.5 text-tsl-blue" />
-              <span>{drop.duration} AUDIO / VIDEO DROP</span>
+              <span>{drop.duration ? `${drop.duration} · ` : ""}FOUNDER DROP</span>
             </div>
           </div>
 
