@@ -1,11 +1,7 @@
 import { apiFetch } from "./client";
 
-export async function subscribeNewsletterApi(email: string): Promise<void> {
-  await apiFetch("/newsletter", {
-    method: "POST",
-    body: JSON.stringify({ email, source: "footer" }),
-  });
-}
+export { subscribeNewsletterApi } from "./newsletter";
+export type { NewsletterSource, NewsletterSubscribeInput, NewsletterSubscribeResult } from "./newsletter";
 
 export async function submitContactApi(input: {
   name: string;

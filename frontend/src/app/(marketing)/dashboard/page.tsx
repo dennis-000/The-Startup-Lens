@@ -399,7 +399,7 @@ const BuilderDashboardPage = () => {
                 notifyAuthStateChanged();
                 router.replace("/");
               } catch {
-                flashError("Could not delete your account. Contact thestartuplens2@gmail.com and we will delete it for you.");
+                flashError("Could not delete your account. Contact thestartuplens1@gmail.com and we will delete it for you.");
               }
             }}
           >

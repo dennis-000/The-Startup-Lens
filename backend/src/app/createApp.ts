@@ -14,11 +14,20 @@ import { AppError } from "../http/errors/AppError.js";
 const res403 = (next: (error: unknown) => void) =>
   next(new AppError({ statusCode: 403, code: "ORIGIN_FORBIDDEN", message: "Origin not allowed" }));
 import { registerRoutes } from "./routes/registerRoutes.js";
+import {
+  createNewsletterDeps,
+  type NewsletterDeps,
+} from "../modules/newsletter/service.js";
+import type { NewsletterConfig } from "../modules/newsletter/config.js";
+import type { Mailer } from "../modules/newsletter/mailer.js";
 
 type AppDeps = {
   env: AppEnv;
   auth: AuthConfig;
   pool: pg.Pool;
+  // Optional overrides (tests inject a fake mailer); production loads
+  // SMTP/APP_URL/cron settings from the environment.
+  newsletter?: { config?: NewsletterConfig; mailer?: Mailer };
 };
 
 export const createApp = (deps: AppDeps): Express => {
@@ -68,6 +77,8 @@ export const createApp = (deps: AppDeps): Express => {
   app.use(cookieParser());
   // JSON body limit is explicit so large accidental payloads fail fast.
   app.use(express.json({ limit: "1mb" }));
+  // Form posts carry the RFC 8058 one-click unsubscribe callback.
+  app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
   const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
@@ -75,7 +86,8 @@ export const createApp = (deps: AppDeps): Express => {
   app.use(["/api/contact", "/api/submissions", "/api/story-submissions", "/api/newsletter"], formLimiter);
 
   app.get("/api/health", healthRoute(deps.pool));
-  registerRoutes(app, { pool: deps.pool, auth: deps.auth });
+  const newsletter: NewsletterDeps = createNewsletterDeps(deps.pool, deps.newsletter);
+  registerRoutes(app, { pool: deps.pool, auth: deps.auth, newsletter });
 
   // Not-found and error handlers must stay last so they catch every route above.
   app.use(notFoundHandler);

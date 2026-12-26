@@ -259,7 +259,7 @@ export default async function BuilderProfilePage({
                       href={`/founder-drops/${founderDrop.slug}`}
                       className="mt-5 inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.01em] text-tsl-blue transition-colors hover:underline"
                     >
-                      Watch full lesson ({founderDrop.duration})
+                      Watch the drop{founderDrop.duration ? ` (${founderDrop.duration})` : ""}
                       <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   </div>

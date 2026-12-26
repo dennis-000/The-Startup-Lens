@@ -90,7 +90,10 @@ export type FounderDrop = {
   avatarUrl: string;
   videoThumbnailUrl: string;
   videoUrl?: string;
-  duration: string;
+  duration?: string;
+  storySlug?: string;
+  startupSlug?: string;
+  sourceUrl?: string;
   slug: string;
   createdAt: string;
 };

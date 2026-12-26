@@ -36,7 +36,7 @@ export default function VoiceCard({ drop }: VoiceCardProps) {
 
       <div className="mt-6 flex items-center justify-between border-t border-white/5 pt-4">
         <span className="text-[10px] uppercase tracking-[0.16em] text-tsl-blue">
-          Founder drop · {drop.duration}
+          Founder drop{drop.duration ? ` · ${drop.duration}` : ""}
         </span>
         <Link
           href={`/founder-drops/${drop.slug}`}

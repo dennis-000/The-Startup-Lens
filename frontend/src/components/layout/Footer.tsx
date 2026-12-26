@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/shared/Logo";
-import { subscribeNewsletterApi } from "@/lib/api/intake";
-import { CheckCircle2 } from "lucide-react";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
+import { OFFICIAL_EMAIL } from "@/lib/site";
 import { fetchSiteContentApi } from "@/lib/api/admin";
 import { FOOTER_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
 import SocialLinks from "@/components/shared/SocialLinks";
@@ -45,10 +45,6 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   const pathname = usePathname();
-  const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [content, setContent] = useState(FOOTER_DEFAULTS);
   useEffect(() => {
     let active = true;
@@ -60,26 +56,6 @@ export default function Footer() {
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   if (isAuthPage) return null;
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || submitting) return;
-
-    setSubmitting(true);
-    setError(null);
-
-    try {
-      await subscribeNewsletterApi(trimmedEmail);
-      setSubscribed(true);
-      setEmail("");
-    } catch (err) {
-      console.error("Newsletter subscription failed:", err);
-      setError("Could not subscribe right now. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <footer className="lens-chrome-dark relative px-3 pb-3 text-tsl-white sm:px-5 sm:pb-5">
@@ -94,45 +70,9 @@ export default function Footer() {
             </p>
           </div>
 
-          {subscribed ? (
-            <div className="flex min-h-11 items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-5 py-3 font-sans text-sm font-medium text-sky-200">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>You&apos;re on the Lens signal list. Welcome.</span>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubscribe}
-              className="flex flex-col gap-2 w-full lg:w-auto"
-            >
-              <div className="flex flex-col sm:flex-row items-stretch gap-3">
-                <label htmlFor="footer-newsletter-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-newsletter-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  required
-                  disabled={submitting}
-                  className="min-h-11 w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3 font-sans text-base text-white placeholder:text-white/45 focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300/30 disabled:opacity-60 sm:w-72 sm:text-sm"
-                />
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="min-h-11 rounded-full bg-[#BFE6FA] px-7 py-3 font-sans text-sm font-semibold text-[#12202F] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {submitting ? "Subscribing..." : "Subscribe"}
-                </button>
-              </div>
-              {error && (
-                <p role="alert" className="text-xs text-red-400 font-sans">
-                  {error}
-                </p>
-              )}
-            </form>
-          )}
+          <div className="w-full max-w-xl lg:w-auto">
+            <NewsletterForm source="footer" variant="compact" />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-12 border-b border-white/[0.08] pb-14 md:grid-cols-12">
@@ -141,6 +81,9 @@ export default function Footer() {
             <p className="max-w-md font-sans text-sm leading-relaxed text-white/65">
               {content.blurb}
             </p>
+            <a href={`mailto:${OFFICIAL_EMAIL}`} className="inline-flex min-h-11 items-center break-all font-sans text-sm text-sky-200 hover:underline">
+              {OFFICIAL_EMAIL}
+            </a>
             <SocialLinks group="tsl" label="Follow The Startup Lens" />
             <SocialLinks group="dennis" label="Founder Dennis Asiedu" />
             <div className="pt-2">

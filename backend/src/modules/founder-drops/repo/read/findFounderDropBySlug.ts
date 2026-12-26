@@ -8,7 +8,8 @@ export const findFounderDropBySlug = async (
 ): Promise<FounderDrop | null> => {
   const result = await pool.query<FounderDropRow>(
     `SELECT id, title, slug, quote, founder_name, founder_role, startup_name,
-            avatar_url, video_thumbnail_url, video_url, duration, created_at
+            avatar_url, video_thumbnail_url, video_url, source_url, story_slug,
+            startup_slug, duration, created_at
      FROM founder_drops
      WHERE slug = $1 AND published = true
      LIMIT 1`,

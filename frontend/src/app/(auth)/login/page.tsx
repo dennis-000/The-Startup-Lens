@@ -87,7 +87,7 @@ export default function LoginPage() {
 
   const handleForgotPassword = async () => {
     setError(
-      "Password reset by email is not available yet. If you signed up with Google, use Google sign-in. Otherwise contact thestartuplens2@gmail.com from your account email and we will help you recover access."
+      "Password reset by email is not available yet. If you signed up with Google, use Google sign-in. Otherwise contact thestartuplens1@gmail.com from your account email and we will help you recover access."
     );
   };
 

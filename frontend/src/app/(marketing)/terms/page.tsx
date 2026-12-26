@@ -48,31 +48,38 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "5. Sourced listings, claims and removals",
     body: [
-      "Some startup, story, founder-video and event listings summarise publicly available information and link to the original source. If you are featured and want a correction, to claim your listing, or to have it removed, contact us through the contact page or at thestartuplens2@gmail.com and we will respond promptly.",
+      "Some startup, story, founder-video and event listings summarise publicly available information and link to the original source. If you are featured and want a correction, to claim your listing, or to have it removed, contact us through the contact page or at thestartuplens1@gmail.com and we will respond promptly.",
     ],
   },
   {
-    title: "6. Acceptable use",
+    title: "6. Newsletter",
+    body: [
+      "The Startup Lens newsletter is double opt-in: signing up sends a confirmation email from thestartuplens1@gmail.com, and you only receive issues after you click the confirmation link. Please only sign up with an email address you control.",
+      "You can unsubscribe at any time using the link in every newsletter email. Unsubscribing stops future issues; see our Privacy Policy for how we handle subscriber data.",
+    ],
+  },
+  {
+    title: "7. Acceptable use",
     body: [
       "Do not misuse the site: no spam, scraping at scale, attempts to break security, harassment, or unlawful content. We may suspend or delete accounts that break these terms.",
     ],
   },
   {
-    title: "7. Events and third-party links",
+    title: "8. Events and third-party links",
     body: [
       "Event details come from organisers and may change. Always confirm date, venue and registration with the organiser before travelling or paying. Links to third-party sites and videos are provided for convenience; those services have their own terms.",
     ],
   },
   {
-    title: "8. Liability",
+    title: "9. Liability",
     body: [
       "The site is provided as-is. We work to keep information accurate but cannot guarantee completeness. To the extent permitted by Ghanaian law, The Startup Lens is not liable for losses arising from reliance on listings, event changes, or third-party services.",
     ],
   },
   {
-    title: "9. Changes and contact",
+    title: "10. Changes and contact",
     body: [
-      "We may update these terms as the platform grows; the effective date below will change when we do. Questions: contact page or thestartuplens2@gmail.com.",
+      "We may update these terms as the platform grows; the effective date below will change when we do. Questions: contact page or thestartuplens1@gmail.com.",
       "These terms are a plain-language summary for a founding-stage platform and are not legal advice.",
     ],
   },

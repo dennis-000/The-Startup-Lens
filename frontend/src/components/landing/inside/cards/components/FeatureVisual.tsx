@@ -10,7 +10,7 @@ import {
 
 export interface FeatureVisualData {
   logSteps?: { id: string; title: string; date: string }[];
-  drop?: { title: string; founderName: string; duration: string };
+  drop?: { title: string; founderName: string; duration?: string };
   startupRows?: { id: string; name: string; meta: string; stage: string }[];
   totalStartups?: number;
   builderSkills?: string[];
@@ -116,7 +116,7 @@ export default function FeatureVisual({
             <div className="min-w-0">
               <p className="truncate text-[9px] text-white/70">{data.drop.title}</p>
               <p className="truncate text-[8px] text-white/30">
-                {data.drop.founderName} · {data.drop.duration}
+                {data.drop.founderName}{data.drop.duration ? ` · ${data.drop.duration}` : ""}
               </p>
             </div>
           </div>

@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { fetchPublicSiteContent } from "@/lib/api/public";
 import { resolveContent, SECTION_DEFAULTS } from "@/lib/content/siteContent";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
+import { OFFICIAL_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/community" },
@@ -173,6 +175,26 @@ export default async function CommunityPage() {
                 </a>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="lens-section-light border-t border-tsl-surface-border py-16 sm:py-20">
+        <div className="mx-auto w-full max-w-container px-6 sm:px-10 lg:px-16 xl:px-20">
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <div>
+              <span className="lens-eyebrow">Newsletter</span>
+              <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-tsl-white sm:text-3xl">
+                Prefer email? Get the Lens in your inbox.
+              </h2>
+              <p className="mt-3 max-w-xl font-inter text-sm leading-relaxed text-tsl-white-soft sm:text-base">
+                Founder stories, new drops and events worth showing up for. Sign up
+                and we&apos;ll send a confirmation link from {OFFICIAL_EMAIL} —
+                click it to confirm (double opt-in). Unsubscribe anytime.
+              </p>
+            </div>
+            <NewsletterForm source="community" />
           </div>
         </div>
       </section>

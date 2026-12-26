@@ -15,9 +15,10 @@ import {
   resetSiteContentApi, saveSiteContentApi, type AdminRow,
 } from "@/lib/api/admin";
 import { SITE_CONTENT_SECTIONS, effectiveSectionContent } from "@/lib/content/siteContent";
+import NewsletterAdmin from "@/components/admin/NewsletterAdmin";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "inbox" | "content";
+type Tab = "overview" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "newsletter" | "inbox" | "content";
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -27,6 +28,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "stories", label: "Stories", icon: Newspaper },
   { id: "founder-drops", label: "Founder Drops", icon: Clapperboard },
   { id: "events", label: "Events", icon: CalendarDays },
+  { id: "newsletter", label: "Newsletter", icon: Mail },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "content", label: "Site Content", icon: Settings2 },
 ];
@@ -36,7 +38,6 @@ const INBOX_ENTITIES = [
   { id: "story-submissions", label: "Story submissions" },
   { id: "submissions", label: "Submissions" },
   { id: "contact", label: "Contact messages" },
-  { id: "newsletter", label: "Newsletter" },
 ] as const;
 
 const CREATE_FIELDS: Record<string, { name: string; label: string; required?: boolean; textarea?: boolean }[]> = {
@@ -89,10 +90,13 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "founder_name", label: "Founder name", required: true },
     { name: "founder_role", label: "Founder role", required: true },
     { name: "startup_name", label: "Startup name", required: true },
-    { name: "video_url", label: "Video URL" }, { name: "duration", label: "Duration" },
+    { name: "video_url", label: "Short clip video URL (YouTube/Vimeo/MP4 — click-to-play)" },
+    { name: "duration", label: "Clip duration (optional, e.g. 0:45 — leave blank to hide)" },
+    { name: "story_slug", label: "Related full story slug (e.g. ama-serwaa-builds)" },
+    { name: "startup_slug", label: "Related startup slug (e.g. ama-ventures)" },
     { name: "avatar_url", label: "Founder image URL" },
     { name: "video_thumbnail_url", label: "Thumbnail URL" },
-    { name: "source_url", label: "Source URL" },
+    { name: "source_url", label: "Original source URL (full video / interview)" },
   ],
   events: [
     { name: "title", label: "Title", required: true }, { name: "date", label: "Date", required: true },
@@ -168,7 +172,7 @@ export default function AdminDashboard() {
     if (!user || user.role !== "admin") return;
     setLoading(true);
     setError(null);
-    const task = tab === "overview" ? loadOverview() : tab === "content" ? loadContent() : loadList();
+    const task = tab === "overview" ? loadOverview() : tab === "content" ? loadContent() : tab === "newsletter" ? Promise.resolve() : loadList();
     task.catch((err) => setError(err instanceof ApiError ? err.message : "Could not load admin data."))
       .finally(() => setLoading(false));
     // query is applied on submit, not every keystroke
@@ -241,7 +245,9 @@ export default function AdminDashboard() {
   const startEdit = (row: AdminRow) => {
     const values: Record<string, string> = {};
     for (const field of CREATE_FIELDS[entity] ?? []) {
-      values[field.name] = typeof row[field.name] === "string" ? String(row[field.name]) : "";
+      const camel = field.name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+      const value = row[field.name] ?? row[camel];
+      values[field.name] = typeof value === "string" ? value : "";
     }
     setCreateValues(values);
     setEditingId(row.id);
@@ -327,7 +333,7 @@ export default function AdminDashboard() {
             <p className="lens-eyebrow">The Startup Lens · Admin</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Manage the platform</h1>
             <p className="mt-2 max-w-2xl text-white/65">
-              Builders, startups, stories, drops, events, inbox and page content — no code changes needed.
+              Builders, startups, stories, drops, events, newsletter, inbox and page content — no code changes needed.
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm">
@@ -550,6 +556,8 @@ export default function AdminDashboard() {
             </div>
           </section>
         ) : null}
+
+        {tab === "newsletter" ? <NewsletterAdmin adminEmail={user.email} /> : null}
 
         {!loading && tab === "content" ? (
           <section className="grid gap-5 lg:grid-cols-[320px_1fr]">

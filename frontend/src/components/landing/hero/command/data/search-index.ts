@@ -51,7 +51,7 @@ export function buildCommandItems({
   const dropItems: CommandItem[] = drops.map((drop) => ({
     id: `drop-${drop.id}`,
     title: drop.title,
-    meta: `${drop.founderName} · ${drop.duration}`,
+    meta: drop.duration ? `${drop.founderName} · ${drop.duration}` : drop.founderName,
     kind: "Drop",
     href: `/founder-drops/${drop.slug}`,
   }));
