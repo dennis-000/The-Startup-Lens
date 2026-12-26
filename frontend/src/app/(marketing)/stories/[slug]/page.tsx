@@ -145,7 +145,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-tsl-blue">Watch the conversation</p>
                     <h2 className="mt-2 font-display text-2xl font-semibold text-tsl-white">{story.videoTitle || story.title}</h2>
-                    <p className="mt-1 text-sm text-tsl-grey">Source video — press play when you are ready. No autoplay.</p>
+                    <p className="mt-1 text-sm text-tsl-grey">{story.videoTitle?.includes("The Startup Lens episode") ? "A Startup Lens episode — press play when you are ready. No autoplay." : "Source video — press play when you are ready. No autoplay."}</p>
                   </div>
                   {(story.videoSourceUrl || videoUrl) && (
                     <a href={story.videoSourceUrl || videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-tsl-blue hover:underline">

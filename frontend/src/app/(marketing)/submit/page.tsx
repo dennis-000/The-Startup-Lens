@@ -6,18 +6,29 @@ import { useSiteSection } from "@/lib/content/useSiteSection";
 import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, Send, Building2, BookOpen } from "lucide-react";
-import { createSubmissionApi } from "@/lib/api/intake";
+import { createSubmissionApi, submitStoryApi } from "@/lib/api/intake";
 
 type SubmitType = "startup" | "story";
 
 export default function SubmitPage() {
   const content = useSiteSection("submit.page", SECTION_DEFAULTS["submit.page"]);
-  const [type, setType] = useState<SubmitType>("startup");
+  const [type, setType] = useState<SubmitType>("story");
   const [title, setTitle] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [category, setCategory] = useState("AI");
+  const [category, setCategory] = useState("founder");
   const [description, setDescription] = useState("");
+  const [founderName, setFounderName] = useState("");
+  const [startupName, setStartupName] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [city, setCity] = useState("");
+  const [country, setCountry] = useState("Ghana");
+  const [websiteUrl, setWebsiteUrl] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [company, setCompany] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,14 +39,22 @@ export default function SubmitPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await createSubmissionApi({
-        type,
-        title: title.trim(),
-        submitterName: name.trim(),
-        contactEmail: email.trim(),
-        category,
-        description: description.trim(),
-      });
+      if (type === "story") {
+        await submitStoryApi({
+          title: title.trim(), founderName: founderName.trim(), startupName: startupName.trim(),
+          category, excerpt: excerpt.trim(), body: description.trim(),
+          authorName: name.trim(), contactEmail: email.trim(),
+          city: city.trim(), country: country.trim(),
+          websiteUrl: websiteUrl.trim(), sourceUrl: sourceUrl.trim(),
+          videoUrl: videoUrl.trim(), coverImageUrl: coverImageUrl.trim(),
+          consent, company,
+        });
+      } else {
+        await createSubmissionApi({
+          type, title: title.trim(), submitterName: name.trim(),
+          contactEmail: email.trim(), category, description: description.trim(),
+        });
+      }
       setSubmitted(true);
     } catch (err) {
       setError(
@@ -76,7 +95,7 @@ export default function SubmitPage() {
                 Submission received · In review
               </h2>
               <p className="text-sm text-tsl-white-soft font-sans leading-relaxed">
-                Thank you for submitting <span className="text-tsl-blue font-bold">{title}</span>. We read every submission and reply when there is a fit for coverage or listing.
+                Thank you for submitting <span className="text-tsl-blue font-bold">{title}</span>. Your story is not published automatically. It goes to our admin review first; we verify it, may edit for clarity, and only publish approved stories. We reply by email when there is a fit.
               </p>
             </div>
 
@@ -95,7 +114,7 @@ export default function SubmitPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setType("startup")}
+                onClick={() => { setType("startup"); setCategory("AI"); }}
                 aria-pressed={type === "startup"}
                 className={`min-h-11 p-4 border flex flex-col sm:flex-row items-center justify-center gap-2 text-center transition-all ${
                   type === "startup"
@@ -109,7 +128,7 @@ export default function SubmitPage() {
 
               <button
                 type="button"
-                onClick={() => setType("story")}
+                onClick={() => { setType("story"); setCategory("founder"); }}
                 aria-pressed={type === "story"}
                 className={`min-h-11 p-4 border flex flex-col sm:flex-row items-center justify-center gap-2 text-center transition-all ${
                   type === "story"
@@ -118,7 +137,7 @@ export default function SubmitPage() {
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Pitch story</span>
+                <span>Submit a story</span>
               </button>
             </div>
 
@@ -182,6 +201,12 @@ export default function SubmitPage() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans"
                 >
+                  {type === "story" ? (<>
+                  <option value="founder">Founder story</option>
+                  <option value="startup">Startup story</option>
+                  <option value="ecosystem">Ecosystem</option>
+                  <option value="insight">Insight / lessons</option>
+                  </>) : (<>
                   <option value="AI">AI & Machine Learning</option>
                   <option value="Fintech">Fintech & Payments</option>
                   <option value="Health">HealthTech & Diagnostics</option>
@@ -189,17 +214,63 @@ export default function SubmitPage() {
                   <option value="Climate">ClimateTech & Clean Energy</option>
                   <option value="EdTech">EdTech & Digital Skills</option>
                   <option value="Other">Other Category</option>
+                  </>)}
                 </select>
               </div>
 
+
+              {type === "story" && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-founder" className="text-xs font-sans text-tsl-grey">Founder name</label>
+                      <input id="submit-founder" type="text" value={founderName} onChange={(e) => setFounderName(e.target.value)} placeholder="Who is this story about?" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-startup" className="text-xs font-sans text-tsl-grey">Startup / company</label>
+                      <input id="submit-startup" type="text" value={startupName} onChange={(e) => setStartupName(e.target.value)} placeholder="e.g. Zaacoal" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-city" className="text-xs font-sans text-tsl-grey">City</label>
+                      <input id="submit-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Accra" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-country" className="text-xs font-sans text-tsl-grey">Country</label>
+                      <input id="submit-country" type="text" value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Ghana" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="submit-excerpt" className="text-xs font-sans text-tsl-grey">Short summary (excerpt)</label>
+                    <textarea id="submit-excerpt" rows={2} maxLength={400} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} placeholder="One or two sentences that make someone want to read or watch." className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-video" className="text-xs font-sans text-tsl-grey">Video / podcast link (optional)</label>
+                      <input id="submit-video" type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/watch?v=…" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-cover" className="text-xs font-sans text-tsl-grey">Cover image link (optional)</label>
+                      <input id="submit-cover" type="url" value={coverImageUrl} onChange={(e) => setCoverImageUrl(e.target.value)} placeholder="https://…" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-website" className="text-xs font-sans text-tsl-grey">Website (optional)</label>
+                      <input id="submit-website" type="url" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://…" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="submit-source" className="text-xs font-sans text-tsl-grey">Source / proof link (optional)</label>
+                      <input id="submit-source" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="Article, profile or announcement link" className="w-full min-h-11 bg-tsl-black-soft border border-tsl-grey/40 px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 font-sans" />
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="space-y-1.5">
                 <label htmlFor="submit-description" className="text-xs font-sans text-tsl-grey">
-                  {type === "startup" ? "What are you building & why?" : "Summary of the story / lesson"}
+                  {type === "startup" ? "What are you building & why?" : "Full story (at least 200 characters)"}
                 </label>
                 <textarea
                   id="submit-description"
                   required
-                  rows={4}
+                  rows={type === "story" ? 10 : 4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Provide context, problem statement, key metrics, and what makes your approach unique..."
@@ -207,6 +278,18 @@ export default function SubmitPage() {
                 />
               </div>
 
+              {type === "story" && (
+                <>
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="submit-company">Company</label>
+                    <input id="submit-company" type="text" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
+                  </div>
+                  <label className="flex min-h-11 items-start gap-3 text-sm text-tsl-white-soft">
+                    <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-sky-400" />
+                    <span>I confirm this story is accurate, I have permission to share it, and The Startup Lens may edit and publish it after admin review. It will not appear on the website until approved.</span>
+                  </label>
+                </>
+              )}
               {error && (
                 <p role="alert" className="text-xs text-red-400 font-sans">
                   {error}
