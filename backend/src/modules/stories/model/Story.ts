@@ -18,6 +18,10 @@ export type Story = {
   content: string;
   coverImageUrl: string;
   youtubeVideoId?: string;
+  videoUrl?: string;
+  videoTitle?: string;
+  videoSourceUrl?: string;
+  sourceUrl?: string;
   author: StoryAuthor;
   category: StoryCategory;
   readingTime: number;

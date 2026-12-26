@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { Play, ArrowUpRight, Clock } from "lucide-react";
 import { fetchPublicFounderDrops, fetchPublicSiteContent } from "@/lib/api/public";
@@ -72,7 +72,7 @@ export default async function FounderDropsPage() {
               <div>
 
                 <div className="relative h-52 w-full bg-tsl-surface overflow-hidden">
-                  <Image unoptimized
+                  <SafeImage unoptimized
                     src={drop.videoThumbnailUrl}
                     alt=""
                     fill
@@ -106,7 +106,7 @@ export default async function FounderDropsPage() {
               <div className="p-6 pt-0 border-t border-tsl-dark-grey/60 mt-4 flex items-center justify-between">
                 <div className="flex items-center space-x-3 pt-4">
                   <div className="relative w-9 h-9 rounded-full overflow-hidden border border-tsl-dark-grey shrink-0">
-                    {drop.avatarUrl ? <Image unoptimized src={drop.avatarUrl} alt={drop.founderName} fill className="object-cover" /> : <span className="flex h-full items-center justify-center bg-[#12202F] text-sm font-semibold text-white" aria-hidden="true">{drop.founderName.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>}
+                    {drop.avatarUrl ? <SafeImage unoptimized src={drop.avatarUrl} alt={drop.founderName} fill className="object-cover" /> : <span className="flex h-full items-center justify-center bg-[#12202F] text-sm font-semibold text-white" aria-hidden="true">{drop.founderName.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>}
                   </div>
                   <div>
                     <div className="lens-serif text-base text-tsl-white">{drop.founderName}</div>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { Story } from "@/types";
@@ -21,7 +21,7 @@ export default function StoryCard({
         className="group grid overflow-hidden rounded-[28px] bg-tsl-surface-elevated transition-transform duration-500 ease-out hover:-translate-y-1 md:grid-cols-12"
       >
         <div className="relative min-h-[260px] overflow-hidden bg-tsl-surface md:col-span-6 sm:min-h-[320px]">
-          <Image
+          <SafeImage
             src={story.coverImageUrl}
             alt=""
             fill
@@ -76,7 +76,7 @@ export default function StoryCard({
     >
       <div>
         <div className="relative aspect-[16/10] w-full overflow-hidden">
-          <Image
+          <SafeImage
             src={story.coverImageUrl}
             alt=""
             fill

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import { useMemo, useRef } from "react";
 import {
   ArrowUpRight,
@@ -97,7 +97,7 @@ export default function HeroProductFrame({
             </span>
             {builder ? (
               <div className="relative h-7 w-7 overflow-hidden rounded-full bg-tsl-surface">
-                <Image unoptimized
+                <SafeImage unoptimized
                   src={builder.avatarUrl}
                   alt=""
                   fill
@@ -173,7 +173,7 @@ export default function HeroProductFrame({
                   <>
                     <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-white/[0.04]">
                       {story.coverImageUrl ? (
-                        <Image unoptimized
+                        <SafeImage unoptimized
                           src={story.coverImageUrl}
                           alt=""
                           fill
@@ -219,7 +219,7 @@ export default function HeroProductFrame({
                         >
                           <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-lg bg-white/[0.06]">
                             {startupImage ? (
-                              <Image unoptimized
+                              <SafeImage unoptimized
                                 src={startupImage}
                                 alt=""
                                 fill
@@ -295,7 +295,7 @@ export default function HeroProductFrame({
                   className="flex items-center gap-2.5"
                 >
                   <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white/[0.06]">
-                    <Image unoptimized
+                    <SafeImage unoptimized
                       src={radarBuilder.avatarUrl}
                       alt=""
                       fill

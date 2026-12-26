@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import {
@@ -29,7 +29,7 @@ export default function FounderDropPanel({ drop }: FounderDropPanelProps) {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <div className="relative h-11 w-11 overflow-hidden rounded-full bg-tsl-surface">
-          <Image unoptimized
+          <SafeImage unoptimized
             src={drop.avatarUrl}
             alt={drop.founderName}
             fill

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/shared/motion/Reveal";
@@ -57,7 +57,7 @@ export default function RelatedStartups({ startups }: RelatedStartupsProps) {
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-tsl-surface">
                   {startup.coverImageUrl ? (
-                    <Image
+                    <SafeImage
                       src={startup.coverImageUrl}
                       alt={startup.name}
                       fill

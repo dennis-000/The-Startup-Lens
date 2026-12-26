@@ -51,8 +51,8 @@ export default function VideoEmbed({
 
   const inner = (
     <>
-      {thumbnailUrl ? (
-        <Image unoptimized src={thumbnailUrl} alt={title} fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 960px" />
+      {thumbnailUrl?.trim() ? (
+        <Image unoptimized src={thumbnailUrl.trim()} alt={title} fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 960px" />
       ) : (
         <div className="absolute inset-0 bg-[#12202F]" />
       )}

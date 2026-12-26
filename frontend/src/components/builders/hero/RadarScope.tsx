@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Builder } from "@/types";
@@ -117,7 +117,7 @@ function RadarNodeMarker({ node, isStatic }: RadarNodeMarkerProps) {
         className="group relative block"
       >
         <span className="relative block h-10 w-10 overflow-hidden rounded-full border border-tsl-dark-grey bg-tsl-surface transition-all duration-300 group-hover:scale-110 group-hover:border-tsl-blue">
-          <Image
+          <SafeImage
             src={builder.avatarUrl}
             alt=""
             fill

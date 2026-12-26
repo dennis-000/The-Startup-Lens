@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { DiscoveryEntry } from "@/components/discovery/cards/model/discoveryEntries";
@@ -28,7 +28,7 @@ export default function DiscoveryCard({
       className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-tsl-surface-elevated transition-colors duration-300 hover:bg-[#111]"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-tsl-surface">
-        <Image
+        <SafeImage
           src={entry.imageUrl}
           alt={entry.title}
           fill

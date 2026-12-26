@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { Play, Volume2, ArrowUpRight, Mic } from "lucide-react";
 import type { FounderDrop as FounderDropRecord } from "@/types";
@@ -45,7 +45,7 @@ export default function FounderDrop({ drop }: FounderDropProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-tsl-black border border-tsl-dark-grey p-6 sm:p-10 relative">
 
           <div className="lg:col-span-6 relative aspect-[16/10] sm:aspect-[16/9] bg-tsl-surface border border-tsl-dark-grey overflow-hidden group">
-            <Image unoptimized
+            <SafeImage unoptimized
               src={drop.videoThumbnailUrl}
               alt=""
               fill
@@ -90,7 +90,7 @@ export default function FounderDrop({ drop }: FounderDropProps) {
             <div className="pt-6 border-t border-tsl-dark-grey/60 flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <div className="relative w-12 h-12 rounded-full overflow-hidden border border-tsl-dark-grey">
-                  <Image unoptimized
+                  <SafeImage unoptimized
                     src={drop.avatarUrl}
                     alt=""
                     fill

@@ -42,6 +42,7 @@ export default function Logo({
           width={currentSize.width}
           height={currentSize.height}
           priority
+          style={{ width: "auto", height: "auto" }}
           className={cn(
             "h-auto w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]",
             currentSize.maxHeight,

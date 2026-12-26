@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/shared/motion/Reveal";
@@ -31,7 +31,7 @@ export default function StartupFounders({ founders }: StartupFoundersProps) {
                 className="flex items-center gap-4 rounded-[24px] bg-tsl-surface-elevated p-5"
               >
                 <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-tsl-surface">
-                  <Image
+                  <SafeImage
                     src={founder.avatarUrl}
                     alt={founder.name}
                     fill

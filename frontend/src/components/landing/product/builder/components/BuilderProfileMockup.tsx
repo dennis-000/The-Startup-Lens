@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import { ArrowUpRight, MapPin, Plus } from "lucide-react";
 import type { Builder, JourneyEntry } from "@/types";
 
@@ -36,7 +36,7 @@ export default function BuilderProfileMockup({
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-tsl-surface">
-            <Image unoptimized
+            <SafeImage unoptimized
               src={builder.avatarUrl}
               alt=""
               fill

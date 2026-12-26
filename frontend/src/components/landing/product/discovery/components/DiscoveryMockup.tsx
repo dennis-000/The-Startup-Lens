@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import { ArrowUpRight, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import type { PublicStartup } from "@/lib/api/public";
 
@@ -63,7 +63,7 @@ export default function DiscoveryMockup({
             <div key={startup.id} className="flex items-center gap-3 py-3.5">
               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white/[0.06]">
                 {image ? (
-                  <Image unoptimized
+                  <SafeImage unoptimized
                     src={image}
                     alt=""
                     fill

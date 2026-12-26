@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Story } from "@/types";
@@ -11,7 +11,7 @@ export default function JournalCard({ story }: JournalCardProps) {
   return (
     <Link href={`/stories/${story.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-        <Image unoptimized
+        <SafeImage unoptimized
           src={story.coverImageUrl}
           alt=""
           fill
