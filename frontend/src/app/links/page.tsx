@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/dennis-founder-ceo.svg",
-        width: 900,
-        height: 1125,
+        width: 1000,
+        height: 1250,
         alt: "Dennis Opoku Asiedu, Founder and CEO of The Startup Lens",
       },
     ],

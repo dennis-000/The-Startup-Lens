@@ -197,19 +197,19 @@ export default function LinksPage() {
       <div className="relative mx-auto w-full max-w-xl">
         <header className="text-center">
           <style>{`@keyframes linksPortraitIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes linksFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}`}</style>
-          <div className="relative mx-auto w-64 max-w-[78vw] motion-safe:animate-[linksPortraitIn_.9s_ease-out_both] sm:w-72">
-            <div aria-hidden="true" className="absolute -inset-2 rounded-t-[11rem] rounded-b-[2.2rem] border border-amber-300/35" />
-            <div aria-hidden="true" className="absolute -right-5 top-10 hidden rotate-90 text-[10px] font-bold uppercase tracking-[0.35em] text-sky-300/70 sm:block">
+          <div className="relative mx-auto w-[19.5rem] max-w-[88vw] motion-safe:animate-[linksPortraitIn_.9s_ease-out_both] sm:w-[22.5rem]">
+            <div aria-hidden="true" className="absolute -inset-2 rounded-t-[13rem] rounded-b-[2.2rem] border border-amber-300/35" />
+            <div aria-hidden="true" className="absolute -right-6 top-12 hidden rotate-90 text-[10px] font-bold uppercase tracking-[0.35em] text-sky-300/70 sm:block">
               Founder &amp; CEO
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[10rem] rounded-b-[2rem] border border-white/15 bg-[#2A1D24] shadow-[0_35px_70px_-35px_rgba(0,0,0,0.95)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-white/15 bg-[#2A1D24] shadow-[0_35px_70px_-35px_rgba(0,0,0,0.95)]">
               <Image
                 src="/images/dennis-founder-ceo.svg"
                 alt="Dennis Opoku Asiedu, Founder and CEO of The Startup Lens"
                 fill
                 priority
                 unoptimized
-                sizes="(max-width: 640px) 78vw, 288px"
+                sizes="(max-width: 640px) 88vw, 360px"
                 className="object-cover"
               />
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0A1424]/85 via-[#0A1424]/25 to-transparent" />
