@@ -120,7 +120,7 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isAuthPage = pathname === "/login" || pathname === "/signup" || pathname === "/links";
   if (isAuthPage) return null;
 
   const isCommunityActive = COMMUNITY_ROUTES.some((route) =>
