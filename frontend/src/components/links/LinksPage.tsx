@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   AtSign,
@@ -42,7 +43,7 @@ const DENNIS_LINKS: LinkItem[] = [
   },
   {
     label: "Threads",
-    detail: "@dennis.asiedu1 — founder notes",
+    detail: "@dennis.asiedu1 — Founder & CEO notes",
     href: "https://www.threads.com/@dennis.asiedu1",
     icon: AtSign,
     tint: "bg-white/10 text-white",
@@ -195,22 +196,41 @@ export default function LinksPage() {
 
       <div className="relative mx-auto w-full max-w-xl">
         <header className="text-center">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-sky-200">
-            <MapPin className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-            Accra, Ghana
-          </p>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          <style>{`@keyframes linksPortraitIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes linksFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}`}</style>
+          <div className="relative mx-auto w-64 max-w-[78vw] motion-safe:animate-[linksPortraitIn_.9s_ease-out_both] sm:w-72">
+            <div aria-hidden="true" className="absolute -inset-2 rounded-t-[11rem] rounded-b-[2.2rem] border border-amber-300/35" />
+            <div aria-hidden="true" className="absolute -right-5 top-10 hidden rotate-90 text-[10px] font-bold uppercase tracking-[0.35em] text-sky-300/70 sm:block">
+              Founder &amp; CEO
+            </div>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[10rem] rounded-b-[2rem] border border-white/15 bg-[#2A1D24] shadow-[0_35px_70px_-35px_rgba(0,0,0,0.95)]">
+              <Image
+                src="/images/dennis-founder-ceo.svg"
+                alt="Dennis Opoku Asiedu, Founder and CEO of The Startup Lens"
+                fill
+                priority
+                unoptimized
+                sizes="(max-width: 640px) 78vw, 288px"
+                className="object-cover"
+              />
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0A1424]/85 via-[#0A1424]/25 to-transparent" />
+              <p className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-[#0A1424]/70 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-sky-100 backdrop-blur">
+                <MapPin className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                Accra, Ghana
+              </p>
+            </div>
+          </div>
+          <h1 className="mt-7 text-4xl font-extrabold leading-[1.05] tracking-tight motion-safe:animate-[linksFadeUp_.8s_ease-out_.15s_both] sm:text-5xl">
             Dennis Opoku <span className="text-sky-300">Asiedu</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-slate-300">
-            Software Engineer <span className="text-amber-300">•</span> AI Builder{" "}
-            <span className="text-amber-300">•</span> Founder, The Startup Lens
+          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-slate-300 motion-safe:animate-[linksFadeUp_.8s_ease-out_.25s_both]">
+            Founder &amp; CEO, The Startup Lens <span className="text-amber-300">•</span>{" "}
+            Software Engineer <span className="text-amber-300">•</span> AI Builder
           </p>
           <ul className="mt-5 flex flex-wrap items-center justify-center gap-2" aria-label="Roles">
             {[
               { label: "Software", icon: Code2 },
               { label: "AI", icon: Cpu },
-              { label: "Founder stories", icon: Clapperboard },
+              { label: "Founder & CEO", icon: Clapperboard },
             ].map(({ label, icon: Icon }) => (
               <li
                 key={label}
@@ -352,7 +372,7 @@ export default function LinksPage() {
 
         <footer className="mt-6 text-center text-xs leading-relaxed text-slate-400">
           <p>
-            Dennis Opoku Asiedu <span className="text-amber-300">•</span> The Startup Lens{" "}
+            Dennis Opoku Asiedu, Founder &amp; CEO <span className="text-amber-300">•</span> The Startup Lens{" "}
             <span className="text-amber-300">•</span> Accra, Ghana
           </p>
           <p className="mt-1">Stories of people building before the headlines.</p>

@@ -25,7 +25,7 @@ const FOOTER_COLUMNS = [
     title: "Platform",
     links: [
       { name: "About The Lens", href: "/about" },
-      { name: "Founder — Dennis Asiedu", href: "/dennis-asiedu" },
+      { name: "Founder & CEO — Dennis Asiedu", href: "/dennis-asiedu" },
       { name: "Submit Startup", href: "/submit" },
       { name: "Submit Story", href: "/submit" },
       { name: "Events", href: "/events" },
@@ -85,7 +85,7 @@ export default function Footer() {
               {OFFICIAL_EMAIL}
             </a>
             <SocialLinks group="tsl" label="Follow The Startup Lens" />
-            <SocialLinks group="dennis" label="Founder Dennis Asiedu" />
+            <SocialLinks group="dennis" label="Founder & CEO Dennis Asiedu" />
             <div className="pt-2">
               <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/10 px-4 py-1.5 font-sans text-xs font-semibold text-sky-200">
                 <span>{content.badge}</span>

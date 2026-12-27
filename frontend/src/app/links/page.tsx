@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import LinksPage from "@/components/links/LinksPage";
 import { APP_URL } from "@/lib/site";
 
-const TITLE = "Dennis Opoku Asiedu & The Startup Lens — All Links";
+const TITLE = "Dennis Opoku Asiedu, Founder & CEO of The Startup Lens — All Links";
 const DESCRIPTION =
-  "Every link in one place: Dennis Opoku Asiedu (software engineer, AI builder, founder in Accra, Ghana) and The Startup Lens — documenting Africa's builders through founder stories, lessons and field notes.";
+  "Every link in one place: Dennis Opoku Asiedu, Founder and CEO of The Startup Lens (software engineer and AI builder in Accra, Ghana), and The Startup Lens — documenting Africa's builders through founder stories, lessons and field notes.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/links" },
@@ -16,6 +16,8 @@ export const metadata: Metadata = {
     "The Startup Lens",
     "Dennis Asiedu links",
     "The Startup Lens links",
+    "Dennis Opoku Asiedu CEO",
+    "The Startup Lens CEO",
     "African founders",
     "Ghana startups",
   ],
@@ -29,8 +31,10 @@ export const metadata: Metadata = {
     locale: "en_GH",
     images: [
       {
-        url: "/images/dennis-asiedu.svg",
-        alt: "Dennis Opoku Asiedu, founder of The Startup Lens",
+        url: "/images/dennis-founder-ceo.svg",
+        width: 900,
+        height: 1125,
+        alt: "Dennis Opoku Asiedu, Founder and CEO of The Startup Lens",
       },
     ],
   },
@@ -38,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/images/dennis-asiedu.svg"],
+    images: ["/images/dennis-founder-ceo.svg"],
   },
 };
 
