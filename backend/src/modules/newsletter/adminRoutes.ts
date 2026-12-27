@@ -395,6 +395,7 @@ export const createNewsletterAdminRoutes = (
       result.created ? 201 : 200,
     );
   });
+  router.post("/generate-digest", generateDigestHandler);
   router.post("/generate-weekly-digest", generateDigestHandler);
   router.post("/weekly-digest/generate", generateDigestHandler);
   router.post("/digest/generate", generateDigestHandler);

@@ -659,6 +659,20 @@ test("weekly digest automation is secret-guarded and idempotent per ISO week", a
     deliveries.filter((d) => d.campaign_id === firstBody.data.campaign.id).length,
     digestDeliveries,
   );
+
+  // The admin UI calls /generate-digest; it must reach the same handler
+  // (admin-guarded, duplicate for this week, and sends nothing new).
+  const unauthenticatedDigest = await post("/api/admin/newsletter/generate-digest", {});
+  assert.equal(unauthenticatedDigest.status, 401);
+  const adminDigest = await post("/api/admin/newsletter/generate-digest", {}, adminHeaders);
+  assert.equal(adminDigest.status, 200);
+  const adminDigestBody = await adminDigest.json() as {
+    data: { created: boolean; duplicate: boolean; campaign: { id: string } };
+  };
+  assert.equal(adminDigestBody.data.created, false);
+  assert.equal(adminDigestBody.data.duplicate, true);
+  assert.equal(adminDigestBody.data.campaign.id, firstBody.data.campaign.id);
+  assert.equal(sentMail.length, mailBefore + 1);
 });
 
 test("founder drops expose story/startup links and admin accepts camelCase", async () => {
