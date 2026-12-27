@@ -26,22 +26,23 @@ services:
       # Paste the same Google OAuth web client ID used by the frontend.
       - key: GOOGLE_CLIENT_ID
         sync: false
-      # Newsletter (see docs/newsletter-automation.md). SMTP_PASS is a
-      # Google App Password for the official inbox, pasted in Render only.
+      # Newsletter (see docs/newsletter-automation.md). Gmail API over
+      # HTTPS is preferred because Render free blocks SMTP 465/587.
+      # Paste OAuth values in Render only; never commit them.
       - key: APP_URL
         value: https://the-startup-lens-bice.vercel.app
       - key: API_URL
         value: https://the-startup-lens-api.onrender.com
-      - key: SMTP_HOST
-        value: smtp.gmail.com
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        value: thestartuplens1@gmail.com
-      - key: SMTP_PASS
+      - key: GMAIL_CLIENT_ID
         sync: false
-      - key: SMTP_FROM
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_SENDER_EMAIL
         value: thestartuplens1@gmail.com
+      - key: GMAIL_FROM_NAME
+        value: The Startup Lens
       - key: SMTP_REPLY_TO
         value: thestartuplens1@gmail.com
       # Long random secret; paste the SAME value on the cron job below.

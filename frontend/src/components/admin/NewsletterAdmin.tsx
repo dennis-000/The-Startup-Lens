@@ -297,8 +297,8 @@ export default function NewsletterAdmin({ adminEmail }: { adminEmail?: string })
         {!setup?.configured ? (
           <p role="alert" className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
             Email sending does not look configured on the backend yet, so
-            confirmation and campaign emails may not go out. Check the backend
-            email provider settings, then refresh.
+            confirmation and campaign emails may not go out. Check the Gmail
+            API settings on the backend, then refresh.
           </p>
         ) : null}
         {setup?.fromEmail && setup.fromEmail.toLowerCase() !== OFFICIAL_EMAIL ? (
@@ -310,7 +310,7 @@ export default function NewsletterAdmin({ adminEmail }: { adminEmail?: string })
 
         <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["Provider", setup?.provider ?? "—"],
+            ["Provider", setup?.provider === "gmail-api" ? "Gmail API" : setup?.provider === "smtp" ? "SMTP" : setup?.provider ?? "—"],
             ["From", setup?.fromEmail ?? OFFICIAL_EMAIL],
             ["Reply-to", setup?.replyToEmail ?? "—"],
             ["Confirmed (active)", setup?.confirmedSubscribers ?? "—"],

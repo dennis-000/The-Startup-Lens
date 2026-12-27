@@ -26,7 +26,7 @@ type AppDeps = {
   auth: AuthConfig;
   pool: pg.Pool;
   // Optional overrides (tests inject a fake mailer); production loads
-  // SMTP/APP_URL/cron settings from the environment.
+  // Email/APP_URL/cron settings from the environment.
   newsletter?: { config?: NewsletterConfig; mailer?: Mailer };
 };
 
