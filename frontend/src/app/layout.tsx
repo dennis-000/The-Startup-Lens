@@ -22,6 +22,7 @@ const ORGANIZATION_SCHEMA = {
     "@id": `${APP_URL}/dennis-asiedu#person`,
     name: "Dennis Opoku Asiedu",
     alternateName: "Dennis Asiedu",
+    jobTitle: "Founder & CEO, The Startup Lens",
     url: `${APP_URL}/dennis-asiedu`,
     image: `${APP_URL}/images/dennis-asiedu.svg`,
     sameAs: DENNIS_SAME_AS,
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "The Startup Lens | See What's Being Built Next",
   description:
-    "Founded by Dennis Opoku Asiedu (Dennis Asiedu) in Accra. Documenting Ghana's founders and early-stage startups first — stories, builder profiles, startup index and events, on the record while the work happens.",
+    "Founded and led by Dennis Opoku Asiedu (Dennis Asiedu), Founder & CEO, in Accra. Documenting Ghana's founders and early-stage startups first — stories, builder profiles, startup index and events, on the record while the work happens.",
   icons: {
     icon: "/logos/shirt-logo.png",
     shortcut: "/logos/shirt-logo.png",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     "African Tech Ecosystem",
     "Early stage startups Africa",
     "Accra startups",
-    "Ghana founders", "Dennis Asiedu", "Dennis Opoku Asiedu", "The Startup Lens founder",
+    "Ghana founders", "Dennis Asiedu", "Dennis Opoku Asiedu", "The Startup Lens founder", "The Startup Lens CEO", "Dennis Opoku Asiedu CEO",
   ],
   authors: [{ name: "Dennis Opoku Asiedu", url: `${APP_URL}/dennis-asiedu` }],
   ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),

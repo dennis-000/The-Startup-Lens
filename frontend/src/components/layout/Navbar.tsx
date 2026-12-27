@@ -27,7 +27,7 @@ const COMMUNITY_LINKS: Array<{
   external?: boolean;
 }> = [
   { name: "About The Lens", href: "/about", desc: "Mission & story" },
-  { name: "Founder & Team", href: "/about#team", desc: "People and open roles" },
+  { name: "Founder & CEO & Team", href: "/about#team", desc: "People and open roles" },
   {
     name: "Join Community",
     href: "/community",

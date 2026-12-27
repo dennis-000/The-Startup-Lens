@@ -14,7 +14,7 @@ import SocialLinks from "@/components/shared/SocialLinks";
 const TEAM_ROLES = [
   {
     name: "Dennis Opoku Asiedu",
-    role: "Founder",
+    role: "Founder & CEO",
     focus: "Direction, storytelling & product",
   },
   {
@@ -57,7 +57,7 @@ export default function FounderSection() {
                 {content.founderImageUrl ? (
                   <SafeImage
                     src={content.founderImageUrl}
-                    alt={`${content.founderName} — Founder of The Startup Lens`}
+                    alt={`${content.founderName} — Founder & CEO of The Startup Lens`}
                     fill
                     unoptimized
                     sizes="(max-width: 1024px) 100vw, 420px"
@@ -75,7 +75,7 @@ export default function FounderSection() {
                 )}
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-6 text-white">
                   <span className="inline-flex min-h-8 items-center rounded-full bg-[#BFE6FA] px-3 py-1 font-sans text-xs font-semibold text-[#12202F]">
-                    Founder
+                    Founder &amp; CEO
                   </span>
                   <p className="lens-serif mt-2 text-3xl">
                     {content.founderName}

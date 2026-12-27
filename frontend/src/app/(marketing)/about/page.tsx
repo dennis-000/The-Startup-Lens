@@ -8,13 +8,13 @@ import AboutCTA from "@/components/about/cta/AboutCTA";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
+  title: "About The Startup Lens — Dennis Opoku Asiedu, Founder & CEO",
   description:
-    "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
+    "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu), its Founder & CEO, to document Ghana's and Africa's builders before the headlines.",
   openGraph: {
-    title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
+    title: "About The Startup Lens — Dennis Opoku Asiedu, Founder & CEO",
     description:
-      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
+      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu), its Founder & CEO, to document Ghana's and Africa's builders before the headlines.",
     url: "/about",
     siteName: "The Startup Lens",
     images: [
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About The Startup Lens — Founded by Dennis Opoku Asiedu",
+    title: "About The Startup Lens — Dennis Opoku Asiedu, Founder & CEO",
     description:
-      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu) to document Ghana's and Africa's builders before the headlines.",
+      "The Startup Lens was founded in Accra by Dennis Opoku Asiedu (Dennis Asiedu), its Founder & CEO, to document Ghana's and Africa's builders before the headlines.",
     images: ["/logos/TheStartUPLens-Logo-white.png"],
   },
 };
