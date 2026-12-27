@@ -251,9 +251,11 @@ Each capability splits into small `controller`, `service`, `repo`, `mappers`, an
 ## Newsletter
 
 Double opt-in subscriptions, campaigns with queued deliveries, and an
-idempotent weekly digest, sent via nodemailer from the official inbox
-`thestartuplens1@gmail.com`. Without `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`
+idempotent weekly digest, sent from the official inbox
+`thestartuplens1@gmail.com`. Gmail API over HTTPS is preferred (Render
+free blocks SMTP ports 465/587); SMTP is fallback only when no Gmail API
+credentials are present. Without a complete provider configuration
 nothing is reported as sent: signups stay `pending` and campaigns queue.
 Founder drops expose `storySlug`, `startupSlug` and `sourceUrl`.
-Full setup (Gmail App Password, Render env, weekly cron):
+Full setup (Gmail API OAuth, Render env, weekly cron):
 [`../docs/newsletter-automation.md`](../docs/newsletter-automation.md).

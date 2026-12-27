@@ -57,7 +57,7 @@ const listUnsubscribeUrl = (
     ? `${deps.config.apiUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(rawToken)}`
     : undefined;
 
-// Sends without ever faking success: unconfigured SMTP and transport errors
+// Sends without ever faking success: unconfigured email and transport errors
 // come back as { sent: false } so callers can report them honestly.
 const trySend = async (
   deps: NewsletterDeps,
@@ -294,7 +294,7 @@ const clampBatchSize = (value: number | undefined): number =>
   Math.min(Math.max(Math.floor(value ?? 50) || 50, 1), 100);
 
 // Queues deliveries for every active subscriber, then sends one batch.
-// Without SMTP the deliveries stay queued and configured:false is reported;
+// Without a configured provider deliveries stay queued and configured:false is reported;
 // nothing is ever marked sent that was not handed to the transport.
 export const sendCampaign = async (
   deps: NewsletterDeps,
@@ -552,7 +552,9 @@ export const newsletterStatus = async (deps: NewsletterDeps) => {
   return {
     mailer: {
       configured: deps.mailer.configured,
+      provider: deps.mailer.provider,
       from: deps.mailer.from,
+      fromEmail: deps.mailer.fromEmail,
       replyTo: deps.mailer.replyTo,
       appUrl: deps.config.appUrl,
     },

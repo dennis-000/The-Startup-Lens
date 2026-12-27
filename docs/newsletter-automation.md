@@ -3,9 +3,9 @@
 The Startup Lens newsletter is double opt-in, sends from the official inbox
 **thestartuplens1@gmail.com**, and can mail a weekly digest of new content
 automatically. Nothing is ever reported as "sent" unless it was actually
-handed to the SMTP server: if SMTP is not configured, signups are recorded
-as `pending`, campaigns queue their deliveries, and the API/admin report
-`configured: false`.
+accepted by the configured email provider: if email is not configured,
+signups are recorded as `pending`, campaigns queue their deliveries, and
+the API/admin report `configured: false` with provider `none`.
 
 ## How it works
 
@@ -36,26 +36,49 @@ Founder drops can link to their story/startup pages via `storySlug` /
 `startupSlug` (admin: `story_slug` / `startup_slug`, camelCase also
 accepted) plus `sourceUrl`; digest drop links prefer the story page.
 
-## One-time setup: Gmail SMTP App Password
+## One-time setup: Gmail API (preferred)
 
-Sending uses Gmail SMTP as `thestartuplens1@gmail.com`. Google requires an
-**App Password** for SMTP — the normal account password will not work.
+Production sending uses the **Gmail API over HTTPS** as
+`thestartuplens1@gmail.com`. This is deliberate: Render free web services
+block outbound SMTP ports 25, 465 and 587, so Gmail SMTP/App Password
+sending times out there even with correct credentials. HTTPS on port 443
+is not blocked.
 
-1. Sign in to Google as **thestartuplens1@gmail.com**.
-2. Turn on **2-Step Verification** (Google Account → Security). App
-   Passwords are only available with 2-Step Verification on.
-3. Go to Google Account → Security → **App passwords**
-   (myaccount.google.com/apppasswords), create one named e.g.
-   "The Startup Lens API", and copy the 16-character password.
-4. Put it in Render as `SMTP_PASS` (below). Never commit it, paste it in
-   chat, or reuse it elsewhere. Revoke it in the same screen if it leaks.
+SMTP is still supported as a fallback for local development or a paid /
+non-Render host, but only when no `GMAIL_CLIENT_ID`,
+`GMAIL_CLIENT_SECRET` or `GMAIL_REFRESH_TOKEN` is set. Partial Gmail API
+settings report provider `gmail-api` and `configured: false`; they do not
+silently fall back to SMTP.
 
-Gmail sending limits apply (a few hundred recipients/day for a normal
+1. In Google Cloud Console, open The Startup Lens project and enable the
+   **Gmail API** (APIs & Services → Library → Gmail API → Enable).
+2. Configure the OAuth consent screen for the app. Request only the
+   `https://www.googleapis.com/auth/gmail.send` scope — the backend must
+   never ask for mailbox read/modify access.
+3. Create a separate **Web application** OAuth client for newsletter
+   sending (do not reuse the public frontend sign-in client secret flow).
+   Add `https://developers.google.com/oauthplayground` as an authorized
+   redirect URI if you will mint the refresh token with OAuth Playground.
+4. Open OAuth Playground, enable **Use your own OAuth credentials**, enter
+   that client's ID/secret, authorize only `gmail.send`, and sign in /
+   consent as **thestartuplens1@gmail.com**. Exchange the authorization
+   code and copy the refresh token directly into Render. Never commit it,
+   paste it in chat, or store it in a document.
+5. Put the client ID, client secret and refresh token in Render using the
+   env names below. Keep the OAuth app published/in production; an
+   external app left in Testing can expire refresh tokens after 7 days.
+
+Gmail sending limits still apply (about 500 recipients/day for a normal
 Gmail account). Campaign sends go in batches (`batchSize`, default 50,
 max 100 per request); call send again to process the next batch, and
-failed deliveries are retried on the next send. If the list outgrows
-Gmail, move `SMTP_HOST/USER/PASS` to a transactional provider — no code
-change needed.
+failed deliveries are retried on the next send. Gmail API requests time
+out after 15 seconds so a subscribe request cannot hang indefinitely.
+
+After the custom domain launches, the planned upgrade is Brevo (or a
+similar transactional provider) authenticated on that domain with SPF,
+DKIM and DMARC, keeping replies routed to the official Gmail inbox. Do
+that as a deliberate provider migration; do not point Brevo at a Gmail
+sender and expect the Gmail From address to be preserved.
 
 ## Environment variables (Render web service)
 
@@ -65,18 +88,28 @@ them; `sync: false` values are pasted in the Render dashboard):
 ```env
 APP_URL=https://the-startup-lens-bice.vercel.app
 API_URL=https://the-startup-lens-api.onrender.com
+GMAIL_CLIENT_ID=<OAuth web client ID>
+GMAIL_CLIENT_SECRET=<OAuth web client secret>
+GMAIL_REFRESH_TOKEN=<refresh token for thestartuplens1@gmail.com>
+GMAIL_SENDER_EMAIL=thestartuplens1@gmail.com
+GMAIL_FROM_NAME=The Startup Lens
+SMTP_REPLY_TO=thestartuplens1@gmail.com
+NEWSLETTER_CRON_SECRET=<redacted>
+```
+
+Optional SMTP fallback for non-Render/paid hosting only (leave all three
+credential fields unset when Gmail API is in use):
+
+```env
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=thestartuplens1@gmail.com
 SMTP_PASS=<Google App Password>
 SMTP_FROM=thestartuplens1@gmail.com
-SMTP_REPLY_TO=thestartuplens1@gmail.com
-NEWSLETTER_CRON_SECRET=<long random secret>
 ```
 
-`SMTP_PORT=587` uses STARTTLS; `465` (implicit TLS) also works.
 `NEWSLETTER_CRON_SECRET` is a shared secret you invent (e.g.
-`openssl rand -hex 32`); the API and the cron job must hold the same value.
+`openssl rand -hex 32`); the API and the scheduler must hold the same value.
 
 When the custom domain launches, update `APP_URL` (email links), the
 frontend URL, `CORS_ORIGIN`, and Google OAuth origins together.
@@ -107,7 +140,8 @@ an error.
 
 ## Checking it works
 
-1. Admin → Newsletter status should show `mailer.configured: true` and
+1. Admin → Newsletter status should show `mailer.configured: true`,
+   `mailer.provider: "gmail-api"`, the official `mailer.fromEmail`, and
    `automation.cronConfigured: true`.
 2. Subscribe with a personal inbox, confirm from the email, and check the
    welcome email arrives from thestartuplens1@gmail.com.
@@ -119,11 +153,18 @@ an error.
 
 ## Troubleshooting
 
-- **`configured: false`** — one of `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`
-  is missing on the API service. Deliveries stay queued; send again after
-  fixing the env.
-- **Gmail rejects login** — `SMTP_PASS` is not an App Password, or
-  2-Step Verification was turned off (which revokes App Passwords).
+- **`configured: false`, provider `gmail-api`** — one of
+  `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` is
+  missing. Deliveries stay queued; send again after fixing the env.
+- **`configured: false`, provider `none`** — neither complete Gmail API
+  credentials nor complete SMTP fallback credentials are set.
+- **Gmail API token refresh fails** — the refresh token was revoked,
+  minted for the wrong Google account, minted without `gmail.send`, or
+  expired because the OAuth app was left in Testing. Re-authorize as
+  thestartuplens1@gmail.com and replace only the Render env value.
+- **SMTP connection timeout on Render free** — expected: Render blocks
+  outbound SMTP ports 465/587 on free web services. Use Gmail API HTTPS;
+  changing between 465 and 587 will not fix it.
 - **Confirmation emails not arriving** — check spam, then the admin
   subscriber list: the address should be `pending`. Resubmitting the form
   resends a fresh confirmation link.

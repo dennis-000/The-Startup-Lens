@@ -278,7 +278,9 @@ const pool = {
 const sentMail: OutgoingMail[] = [];
 const mailer: Mailer = {
   configured: true,
+  provider: "gmail-api",
   from: "The Startup Lens <thestartuplens1@gmail.com>",
+  fromEmail: "thestartuplens1@gmail.com",
   replyTo: "thestartuplens1@gmail.com",
   appUrl: "https://the-startup-lens-bice.vercel.app",
   sendMail: async (mail) => {
@@ -289,8 +291,11 @@ const mailer: Mailer = {
 const config: NewsletterConfig = {
   appUrl: "https://the-startup-lens-bice.vercel.app",
   apiUrl: "https://the-startup-lens-api.onrender.com",
+  gmailSenderEmail: "thestartuplens1@gmail.com",
+  gmailFromName: "The Startup Lens",
   smtpPort: 587, smtpSecure: false,
-  from: mailer.from, replyTo: mailer.replyTo, cronSecret: "test-cron-secret",
+  from: mailer.from, fromEmail: mailer.fromEmail,
+  replyTo: mailer.replyTo, cronSecret: "test-cron-secret",
 };
 const auth: AuthConfig = {
   jwtSecret: "test-secret", jwtCookieName: "tsl_access",
@@ -318,16 +323,140 @@ const tokenFrom = (mail: OutgoingMail, kind: "confirm" | "unsubscribe"): string 
   return match[1];
 };
 
-test("mailer defaults to the official inbox and never fakes a send without SMTP", async () => {
+test("mailer defaults to the official inbox and never fakes a send without a provider", async () => {
   const defaults = loadNewsletterConfig({});
   assert.equal(defaults.appUrl, "https://the-startup-lens-bice.vercel.app");
   assert.equal(defaults.replyTo, "thestartuplens1@gmail.com");
   assert.match(defaults.from, /thestartuplens1@gmail\.com/);
   const unconfigured = createMailer(defaults);
   assert.equal(unconfigured.configured, false);
+  assert.equal(unconfigured.provider, "none");
+  assert.equal(unconfigured.fromEmail, "thestartuplens1@gmail.com");
   await assert.rejects(
     unconfigured.sendMail({ to: "a@example.com", subject: "s", html: "h", text: "t" }),
     /not configured/,
+  );
+});
+
+
+test("Gmail API is preferred, refreshes once, and sends RFC5322 MIME over HTTPS", async () => {
+  const gmailConfig = loadNewsletterConfig({
+    GMAIL_CLIENT_ID: "client-id",
+    GMAIL_CLIENT_SECRET: "client-secret-value",
+    GMAIL_REFRESH_TOKEN: "refresh-token-value",
+    SMTP_HOST: "smtp.gmail.com",
+    SMTP_USER: "thestartuplens1@gmail.com",
+    SMTP_PASS: "smtp-password-value",
+  });
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const fetchImpl = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = String(input);
+    calls.push({ url, init });
+    if (url === "https://oauth2.googleapis.com/token") {
+      const body = init.body as URLSearchParams;
+      assert.equal(body.get("grant_type"), "refresh_token");
+      assert.equal(body.get("client_id"), "client-id");
+      assert.equal(body.get("client_secret"), "client-secret-value");
+      assert.equal(body.get("refresh_token"), "refresh-token-value");
+      return Response.json({ access_token: "access-token-value", expires_in: 3600 });
+    }
+    assert.equal(
+      url,
+      "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    );
+    assert.equal(
+      (init.headers as Record<string, string>).Authorization,
+      "Bearer access-token-value",
+    );
+    return Response.json({ id: "gmail-message-1" });
+  }) as typeof fetch;
+
+  const gmailMailer = createMailer(gmailConfig, { fetchImpl });
+  assert.equal(gmailMailer.configured, true);
+  assert.equal(gmailMailer.provider, "gmail-api");
+  assert.equal(gmailMailer.fromEmail, "thestartuplens1@gmail.com");
+
+  const mail = {
+    to: "ama@example.com",
+    subject: "Builders — weekly digest",
+    text: "Hello Ama,\n\nShip it.",
+    html: "<p>Hello Ama,</p><p>Ship it.</p>",
+    unsubscribeUrl: "https://example.com/newsletter/unsubscribe?token=abc",
+    listUnsubscribeUrl: "https://api.example.com/api/newsletter/unsubscribe?token=abc",
+  };
+  assert.deepEqual(await gmailMailer.sendMail(mail), {
+    sent: true,
+    messageId: "gmail-message-1",
+  });
+  await gmailMailer.sendMail(mail);
+
+  // One token refresh is cached across both sends.
+  assert.equal(calls.filter((call) => call.url.includes("oauth2")).length, 1);
+  assert.equal(calls.filter((call) => call.url.includes("messages/send")).length, 2);
+
+  const payload = JSON.parse(String(calls[1].init.body)) as { raw: string };
+  const mime = Buffer.from(payload.raw, "base64url").toString("utf8");
+  assert.match(mime, /From: The Startup Lens <thestartuplens1@gmail\.com>/);
+  assert.match(mime, /To: ama@example\.com/);
+  assert.match(mime, /Reply-To: thestartuplens1@gmail\.com/);
+  assert.match(mime, /Subject: =\?UTF-8\?B\?/);
+  assert.match(mime, /Content-Type: multipart\/alternative; boundary=/);
+  assert.match(mime, /List-Unsubscribe: <https:\/\/api\.example\.com/);
+  assert.match(mime, /List-Unsubscribe-Post: List-Unsubscribe=One-Click/);
+  const decodedParts = [...mime.matchAll(/\r\n\r\n([A-Za-z0-9+/=\r\n]+)(?=\r\n--)/g)]
+    .map((match) => Buffer.from(match[1].replace(/\s/g, ""), "base64").toString("utf8"));
+  assert.ok(decodedParts.includes(mail.text));
+  assert.ok(decodedParts.includes(mail.html));
+});
+
+test("partial Gmail settings do not fall back to SMTP; complete SMTP is fallback", async () => {
+  const partial = createMailer(loadNewsletterConfig({
+    GMAIL_CLIENT_ID: "only-client-id",
+    SMTP_HOST: "smtp.gmail.com",
+    SMTP_USER: "thestartuplens1@gmail.com",
+    SMTP_PASS: "smtp-password-value",
+  }));
+  assert.equal(partial.provider, "gmail-api");
+  assert.equal(partial.configured, false);
+  await assert.rejects(
+    partial.sendMail({ to: "a@example.com", subject: "s", html: "h", text: "t" }),
+    /GMAIL_CLIENT_ID\/GMAIL_CLIENT_SECRET\/GMAIL_REFRESH_TOKEN/,
+  );
+
+  const smtp = createMailer(loadNewsletterConfig({
+    SMTP_HOST: "smtp.example.com",
+    SMTP_USER: "thestartuplens1@gmail.com",
+    SMTP_PASS: "smtp-password-value",
+  }));
+  assert.equal(smtp.provider, "smtp");
+  assert.equal(smtp.configured, true);
+});
+
+test("Gmail API errors are sanitized and never leak credentials", async () => {
+  const gmailConfig = loadNewsletterConfig({
+    GMAIL_CLIENT_ID: "client-id",
+    GMAIL_CLIENT_SECRET: "client-secret-value",
+    GMAIL_REFRESH_TOKEN: "refresh-token-value",
+  });
+  const fetchImpl = (async () =>
+    Response.json(
+      {
+        error: "invalid_grant",
+        error_description:
+          "refresh-token-value and client-secret-value were rejected",
+      },
+      { status: 400 },
+    )) as typeof fetch;
+  const gmailMailer = createMailer(gmailConfig, { fetchImpl });
+  await assert.rejects(
+    gmailMailer.sendMail({ to: "a@example.com", subject: "s", html: "h", text: "t" }),
+    (error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      assert.match(message, /Gmail API token refresh failed with HTTP 400/);
+      assert.doesNotMatch(message, /refresh-token-value|client-secret-value/);
+      assert.match(message, /\[redacted\]/);
+      return true;
+    },
   );
 });
 
@@ -408,9 +537,11 @@ test("admin newsletter routes require an admin; campaigns preview, test and send
   const status = await fetch(`${base}/api/admin/newsletter/status`, { headers: adminHeaders });
   assert.equal(status.status, 200);
   const statusBody = await status.json() as {
-    data: { mailer: { configured: boolean }; subscribers: { active: number } };
+    data: { mailer: { configured: boolean; provider: string; fromEmail: string }; subscribers: { active: number } };
   };
   assert.equal(statusBody.data.mailer.configured, true);
+  assert.equal(statusBody.data.mailer.provider, "gmail-api");
+  assert.equal(statusBody.data.mailer.fromEmail, "thestartuplens1@gmail.com");
   assert.equal(statusBody.data.subscribers.active, 1);
 
   // A pending subscriber must not receive campaigns.
@@ -466,9 +597,9 @@ test("admin newsletter routes require an admin; campaigns preview, test and send
   assert.equal(csv.includes(hash), false);
 });
 
-test("campaign queues without SMTP and sends once configured", async () => {
+test("campaign queues without a provider and sends once configured", async () => {
   const created = await post("/api/admin/newsletter/campaigns", {
-    subject: "Queued while SMTP is down", bodyText: "Wait for it.",
+    subject: "Queued while email is down", bodyText: "Wait for it.",
   }, adminHeaders);
   const campaign = (await created.json() as { data: { campaign: { id: string } } }).data.campaign;
 
