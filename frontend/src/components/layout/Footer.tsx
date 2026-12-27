@@ -54,7 +54,7 @@ export default function Footer() {
     return () => { active = false; };
   }, []);
 
-  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isAuthPage = pathname === "/login" || pathname === "/signup" || pathname === "/links";
   if (isAuthPage) return null;
 
   return (

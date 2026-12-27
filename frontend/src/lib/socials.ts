@@ -25,6 +25,7 @@ export const SOCIAL_DEFAULTS: SocialContent = {
 };
 
 export const TSL_SAME_AS = [
+  "https://www.facebook.com/TheStartupLens",
   SOCIAL_DEFAULTS.tslInstagram,
   SOCIAL_DEFAULTS.tslTiktok,
   SOCIAL_DEFAULTS.tslYoutube,
@@ -33,6 +34,7 @@ export const TSL_SAME_AS = [
 
 export const DENNIS_SAME_AS = [
   SOCIAL_DEFAULTS.dennisInstagram,
+  "https://www.threads.com/@dennis.asiedu1",
   SOCIAL_DEFAULTS.dennisLinkedin,
   SOCIAL_DEFAULTS.dennisGithub,
   SOCIAL_DEFAULTS.dennisX,
