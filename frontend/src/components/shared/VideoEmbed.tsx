@@ -80,14 +80,14 @@ export default function VideoEmbed({
 
   if (embed || isDirectFile) {
     return (
-      <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} className={className}>
+      <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} data-analytics-event="video_play" data-analytics-label={`Play video: ${title}`} className={className}>
         {inner}
       </button>
     );
   }
   if (videoUrl) {
     return (
-      <a href={videoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch video: ${title}`} className={className}>
+      <a href={videoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch video: ${title}`} data-analytics-event="video_play" data-analytics-label={`Play video: ${title}`} className={className}>
         {inner}
       </a>
     );

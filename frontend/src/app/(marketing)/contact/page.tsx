@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, MapPin } from "lucide-react";
+import { CheckCircle2, ArrowRight, MapPin, MessageCircle } from "lucide-react";
 import { submitContactApi } from "@/lib/api/intake";
 import { fetchSiteContentApi } from "@/lib/api/admin";
 import { CONTACT_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
@@ -100,6 +100,10 @@ export default function ContactPage() {
                   <MapPin className="w-3.5 h-3.5 text-tsl-blue" />
                   <span>Based in</span>
                 </div>
+                <a href="https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d" target="_blank" rel="noopener noreferrer" data-analytics-label="Contact WhatsApp Channel" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-300/40 bg-emerald-300/10 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-300/20">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Follow our WhatsApp Channel
+                </a>
                 <SocialLinks group="tsl" label="The Startup Lens" />
                 <SocialLinks group="dennis" label="Dennis Asiedu" />
                 <div className="text-xs text-tsl-white-soft font-sans space-y-1">

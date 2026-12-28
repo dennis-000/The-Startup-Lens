@@ -17,6 +17,7 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  MessageCircle,
   Music2,
   Play,
   Youtube,
@@ -108,6 +109,13 @@ const TSL_LINKS: LinkItem[] = [
     tint: "bg-teal-300/15 text-teal-200",
   },
   {
+    label: "WhatsApp Channel",
+    detail: "New episodes, stories & events",
+    href: "https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d",
+    icon: MessageCircle,
+    tint: "bg-emerald-400/15 text-emerald-300",
+  },
+  {
     label: "Facebook Page",
     detail: "@TheStartupLens",
     href: "https://www.facebook.com/TheStartupLens",
@@ -132,6 +140,7 @@ function LinkRow({ item }: { item: LinkItem }) {
         target="_blank"
         rel="noopener noreferrer me"
         aria-label={`${item.label} — ${item.detail} (opens in a new tab)`}
+        data-analytics-label={`Links page: ${item.label}`}
         className="group flex items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.045] px-4 py-4 text-left shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-sky-300/40 hover:bg-white/[0.075] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:px-5"
       >
         <span

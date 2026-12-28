@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             Privacy <span className="lens-serif lens-highlight">policy.</span>
           </h1>
           <p className="text-xs font-sans text-tsl-grey">
-            Effective date: 26 December 2026
+            Effective date: 28 December 2026
           </p>
         </div>
 
@@ -87,6 +87,16 @@ export default function PrivacyPage() {
             </h2>
             <p>
               We use your data to run accounts and profiles, publish what you choose to share, respond to submissions and messages, send the newsletter you asked for, and keep the platform secure. Service providers that process data for us include Vercel (website hosting), Render (API hosting), Neon (database) and Google (sign-in, if you choose it). We use Vercel Analytics for aggregate, cookieless page-view measurement so we can understand which stories and events people read; it does not build advertising profiles.
+            </p>
+            <p>
+              We also run privacy-friendly first-party analytics in our admin dashboard. It records
+              anonymous page views, clicks, video plays, referring site, coarse device/browser type
+              and country only when our hosting edge provides it. A random visitor/session identifier
+              is stored in your browser and hashed before it reaches our database. We do not store
+              raw IP addresses, email addresses, names, full browser strings or URL query strings in
+              analytics, and we respect Do Not Track / Global Privacy Control signals. Analytics
+              events are kept for about 13 months, then deleted, and are used only to understand
+              which stories, Founder Drops, events and calls to action help builders.
             </p>
           </section>
 
