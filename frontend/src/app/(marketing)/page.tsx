@@ -3,6 +3,7 @@ import LandingHero from "@/components/landing/hero/LandingHero";
 import HubProof from "@/components/landing/proof/section/HubProof";
 import JournalSection from "@/components/landing/journal/section/JournalSection";
 import Newsletter from "@/components/newsletter/Newsletter";
+import ClosingSection from "@/components/landing/closing/ClosingSection";
 import RouteLoading from "@/components/shared/loading/RouteLoading";
 import {
   BuildersStartupsPreview,
@@ -19,7 +20,8 @@ import {
 } from "@/lib/api/public";
 
 // Minimal homepage (Dennis, 2026-12-28): hero, cities, featured Courage
-// episode, stories, builders/startups, portfolio/services, newsletter.
+// episode, stories, builders/startups, portfolio/services, newsletter,
+// closing wordmark (restored at Dennis's request).
 // Founder Drops keeps its nav/page but no homepage section.
 const MarketingHomeContent = async () => {
   const [builders, startups, fetchedStories, drops, siteContent] = await Promise.all([
@@ -35,6 +37,10 @@ const MarketingHomeContent = async () => {
     stories.find((s) => s.featured) ??
     stories[0];
   const previewStories = stories.filter((s) => s.slug !== featuredStory?.slug);
+  const hubCount = new Set([
+    ...builders.flatMap((builder) => (builder.city ? [builder.city] : [])),
+    ...startups.flatMap((startup) => (startup.city ? [startup.city] : [])),
+  ]).size;
 
   return (
     <main id="top" className="lens-theme-dark bg-tsl-black text-tsl-white">
@@ -45,6 +51,12 @@ const MarketingHomeContent = async () => {
       <BuildersStartupsPreview builders={builders} startups={startups} />
       <ServicesPortfolioCta />
       <Newsletter />
+      <ClosingSection
+        builders={builders.length}
+        startups={startups.length}
+        hubs={hubCount}
+        content={siteContent["home.closing"]}
+      />
     </main>
   );
 };
