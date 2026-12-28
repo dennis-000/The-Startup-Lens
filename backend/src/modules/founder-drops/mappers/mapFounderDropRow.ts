@@ -15,6 +15,7 @@ export type FounderDropRow = {
   story_slug?: string | null;
   startup_slug?: string | null;
   duration: string;
+  sort_order?: number | null;
   created_at: Date;
 };
 
@@ -34,6 +35,7 @@ export const mapFounderDropRow = (row: FounderDropRow): FounderDrop => {
     storySlug: row.story_slug ?? "",
     startupSlug: row.startup_slug ?? "",
     duration: row.duration,
+    sortOrder: row.sort_order ?? 0,
     createdAt: row.created_at.toISOString(),
   };
 };

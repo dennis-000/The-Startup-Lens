@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, ArrowUpRight } from "lucide-react";
 import VideoEmbed from "@/components/shared/VideoEmbed";
 import ShareButton from "@/components/shared/ShareButton";
 import { APP_URL } from "@/lib/site";
+import { isFounderDropShort, sortFounderDrops } from "@/lib/founderDrops";
 import {
   fetchPublicBuilders,
   fetchPublicFounderDropBySlug,
@@ -76,7 +77,10 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
     drop.startupSlug ? fetchPublicStartupBySlug(drop.startupSlug) : Promise.resolve(null),
   ]);
 
-  const relatedDrops = allDrops.filter((d) => d.id !== drop.id).slice(0, 4);
+  const isShort = isFounderDropShort(drop);
+  const relatedDrops = sortFounderDrops(allDrops.filter((d) => d.id !== drop.id))
+    .sort((a, b) => Number(b.storySlug === drop.storySlug) - Number(a.storySlug === drop.storySlug))
+    .slice(0, 4);
 
   const videoSchema = {
     "@context": "https://schema.org",
@@ -114,7 +118,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
 
         <div className="space-y-6">
           <div className="flex items-center space-x-4 text-xs font-sans text-tsl-blue">
-            <span className="lens-eyebrow">Founder drop · Short clip</span>
+            <span className="lens-eyebrow">{isShort ? "Founder Drop · YouTube Short trailer" : "Founder drop · Short clip"}</span>
             {drop.duration ? (
               <span className="flex items-center space-x-1.5 text-tsl-grey">
                 <Clock className="w-3.5 h-3.5" />
@@ -128,9 +132,9 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
           </h1>
 
           <p className="max-w-3xl font-sans text-base leading-relaxed text-tsl-grey">
-            This is a short clip from a longer founder conversation — one lesson
-            in {drop.founderName}&apos;s own words. Press play to watch, then
-            follow the links below to the full story and the startup behind it.
+            {isShort
+              ? "Watch the Short first — it is the trailer for the full founder story. Then continue below to the complete conversation."
+              : `This is a short clip from a longer founder conversation — one lesson in ${drop.founderName}'s own words. Press play to watch, then follow the links below to the full story.`}
           </p>
 
           <div className="max-w-xs">
@@ -162,7 +166,29 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
           </div>
         </div>
 
-        <VideoEmbed videoUrl={drop.videoUrl} thumbnailUrl={drop.videoThumbnailUrl} title={drop.title} />
+        <div className={isShort ? "mx-auto w-full max-w-sm" : undefined}>
+          <VideoEmbed
+            videoUrl={drop.videoUrl}
+            thumbnailUrl={drop.videoThumbnailUrl}
+            title={drop.title}
+            variant={isShort ? "portrait" : "landscape"}
+            analyticsLabel={`${isShort ? "Founder Drop Short play" : "Founder Drop play"}: ${drop.title}`}
+          />
+        </div>
+        {(drop.storySlug || relatedStory?.videoUrl) ? (
+          <div className="flex flex-wrap gap-3">
+            {drop.storySlug ? (
+              <Link href={`/stories/${drop.storySlug}`} data-analytics-label={`Founder Drop continue to full story: ${drop.title}`} className="lens-btn lens-btn-primary">
+                Continue to full story <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            ) : null}
+            {relatedStory?.videoUrl ? (
+              <a href={relatedStory.videoUrl} target="_blank" rel="noopener noreferrer" data-analytics-label={`Founder Drop watch full video: ${drop.title}`} className="lens-btn lens-btn-secondary">
+                Watch the full video <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="surface-card p-8 sm:p-10 border-l-4 border-tsl-blue bg-tsl-surface/60 space-y-4">
           <div className="flex items-center space-x-2 text-xs font-sans text-tsl-blue tracking-[0.01em]">
@@ -180,7 +206,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {drop.storySlug ? (
-                <Link href={`/stories/${drop.storySlug}`} className="surface-card group space-y-2 border border-tsl-dark-grey p-6 transition-colors hover:border-tsl-blue">
+                <Link href={`/stories/${drop.storySlug}`} data-analytics-label={`Founder Drop continue to full story: ${drop.title}`} className="surface-card group space-y-2 border border-tsl-dark-grey p-6 transition-colors hover:border-tsl-blue">
                   <p className="font-sans text-xs font-semibold uppercase tracking-wider text-tsl-blue">Full story</p>
                   <p className="font-display text-lg font-bold text-tsl-white group-hover:text-tsl-blue">
                     {relatedStory?.title ?? "Read the full story behind this clip"}
@@ -191,7 +217,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
                     <p className="font-sans text-sm text-tsl-grey">The longer conversation this drop was pulled from.</p>
                   )}
                   <span className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue">
-                    Read the full story <ArrowUpRight className="h-4 w-4" />
+                    Continue to full story <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </Link>
               ) : null}
@@ -213,8 +239,8 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
             {drop.sourceUrl ? (
               <p className="font-sans text-sm text-tsl-grey">
                 Clip source:{" "}
-                <a href={drop.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-tsl-blue hover:underline">
-                  Watch the original source <ArrowUpRight className="h-3.5 w-3.5" />
+                <a href={drop.sourceUrl} target="_blank" rel="noopener noreferrer" data-analytics-label={`Founder Drop Short on YouTube: ${drop.title}`} className="inline-flex min-h-11 items-center gap-1 font-semibold text-tsl-blue hover:underline">
+                  Watch the Short on YouTube <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </p>
             ) : null}

@@ -19,5 +19,6 @@ export type FounderDrop = {
   // Slug of the linked startup page (/startups/[slug]); '' when unlinked.
   startupSlug: string;
   duration: string;
+  sortOrder: number;
   createdAt: IsoDateTimeString;
 };

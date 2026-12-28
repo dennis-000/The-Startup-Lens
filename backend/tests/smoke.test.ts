@@ -36,6 +36,7 @@ const founderDropRow = {
   video_thumbnail_url: "https://example.com/thumb.jpg",
   video_url: null,
   duration: "02:14",
+  sort_order: 100,
   created_at: new Date("2026-01-01T00:00:00.000Z"),
   total_count: "1",
 };
@@ -188,11 +189,12 @@ test("journey creation accepts omitted optional UUID fields", async () => {
 test("founder drops return the documented response keys", async () => {
   const listResponse = await fetch(`${baseUrl}/api/founder-drops`);
   const listBody = (await listResponse.json()) as {
-    data?: { drops?: Array<{ slug: string }> };
+    data?: { drops?: Array<{ slug: string; sortOrder: number }> };
   };
 
   assert.equal(listResponse.status, 200);
   assert.equal(listBody.data?.drops?.[0]?.slug, "the-six-month-pivot");
+  assert.equal(listBody.data?.drops?.[0]?.sortOrder, 100);
 
   const detailResponse = await fetch(
     `${baseUrl}/api/founder-drops/the-six-month-pivot`,

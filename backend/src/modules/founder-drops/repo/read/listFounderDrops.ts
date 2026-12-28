@@ -11,14 +11,14 @@ export const listFounderDrops = async (
   const result = await pool.query<FounderDropRow & { total_count: string }>(
     `SELECT id, title, slug, quote, founder_name, founder_role, startup_name,
             avatar_url, video_thumbnail_url, video_url, source_url, story_slug,
-            startup_slug, duration, created_at,
+            startup_slug, duration, sort_order, created_at,
             COUNT(*) OVER() AS total_count
      FROM founder_drops
      WHERE published = true
        AND ($1::text IS NULL OR title ILIKE '%' || $1 || '%'
        OR founder_name ILIKE '%' || $1 || '%'
        OR startup_name ILIKE '%' || $1 || '%')
-     ORDER BY featured DESC, created_at DESC
+     ORDER BY featured DESC, sort_order DESC, created_at DESC
      LIMIT $2 OFFSET $3`,
     [q ?? null, limit, offset],
   );

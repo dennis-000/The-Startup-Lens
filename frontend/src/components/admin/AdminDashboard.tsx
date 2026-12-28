@@ -42,7 +42,7 @@ const INBOX_ENTITIES = [
   { id: "contact", label: "Contact messages" },
 ] as const;
 
-const CREATE_FIELDS: Record<string, { name: string; label: string; required?: boolean; textarea?: boolean }[]> = {
+const CREATE_FIELDS: Record<string, { name: string; label: string; required?: boolean; textarea?: boolean; numeric?: boolean }[]> = {
   startups: [
     { name: "name", label: "Name", required: true }, { name: "slug", label: "Slug", required: true },
     { name: "tagline", label: "Tagline", required: true },
@@ -70,7 +70,7 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "video_url", label: "Story video / podcast URL" },
     { name: "video_title", label: "Video title" },
     { name: "video_source_url", label: "Video source URL" },
-    { name: "reading_time", label: "Reading time (minutes)" },
+    { name: "reading_time", label: "Reading time (minutes)", numeric: true },
   ],
   "story-submissions": [
     { name: "title", label: "Title", required: true },
@@ -98,7 +98,8 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "startup_slug", label: "Related startup slug (e.g. ama-ventures)" },
     { name: "avatar_url", label: "Founder image URL" },
     { name: "video_thumbnail_url", label: "Thumbnail URL" },
-    { name: "source_url", label: "Original source URL (full video / interview)" },
+    { name: "source_url", label: "Original source URL (Short / full video / interview)" },
+    { name: "sort_order", label: "Sort order (higher shows first; Shorts use 94–100)", numeric: true },
   ],
   events: [
     { name: "title", label: "Title", required: true }, { name: "date", label: "Date", required: true },
@@ -232,11 +233,17 @@ export default function AdminDashboard() {
 
   const submitCreate = async (event: React.FormEvent) => {
     event.preventDefault();
+    const payload: Record<string, string | number> = { ...createValues };
+    for (const field of CREATE_FIELDS[entity] ?? []) {
+      if (field.numeric && payload[field.name] !== undefined && payload[field.name] !== "") {
+        payload[field.name] = Number(payload[field.name]);
+      }
+    }
     await runAction("create", async () => {
       if (editingId) {
-        await patchAdminItemApi(entity, editingId, createValues);
+        await patchAdminItemApi(entity, editingId, payload);
       } else {
-        await createAdminItemApi(entity, createValues);
+        await createAdminItemApi(entity, payload);
       }
       setCreateValues({});
       setCreateOpen(false);
@@ -249,7 +256,7 @@ export default function AdminDashboard() {
     for (const field of CREATE_FIELDS[entity] ?? []) {
       const camel = field.name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
       const value = row[field.name] ?? row[camel];
-      values[field.name] = typeof value === "string" ? value : "";
+      values[field.name] = typeof value === "string" || typeof value === "number" ? String(value) : "";
     }
     setCreateValues(values);
     setEditingId(row.id);
@@ -446,7 +453,7 @@ export default function AdminDashboard() {
                     {field.textarea ? (
                       <textarea required={field.required} rows={4} value={createValues[field.name] ?? ""} onChange={(e) => setCreateValues({ ...createValues, [field.name]: e.target.value })} className={inputClass} />
                     ) : (
-                      <input required={field.required} value={createValues[field.name] ?? ""} onChange={(e) => setCreateValues({ ...createValues, [field.name]: e.target.value })} className={inputClass} />
+                      <input required={field.required} type={field.numeric ? "number" : "text"} inputMode={field.numeric ? "numeric" : undefined} value={createValues[field.name] ?? ""} onChange={(e) => setCreateValues({ ...createValues, [field.name]: e.target.value })} className={inputClass} />
                     )}
                   </label>
                 ))}

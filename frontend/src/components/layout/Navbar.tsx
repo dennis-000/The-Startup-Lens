@@ -34,12 +34,6 @@ const COMMUNITY_LINKS: Array<{
     href: "/community",
     desc: "Community, events & updates",
   },
-  {
-    name: "WhatsApp Channel",
-    href: "https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d",
-    desc: "New episodes & founder stories",
-    external: true,
-  },
   { name: "Submit a Story", href: "/submit", desc: "Pitch your build" },
   { name: "Contact Us", href: "/contact", desc: "Partnerships & press" },
 ];
