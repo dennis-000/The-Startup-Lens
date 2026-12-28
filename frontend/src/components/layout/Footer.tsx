@@ -85,6 +85,9 @@ export default function Footer() {
               {OFFICIAL_EMAIL}
             </a>
             <SocialLinks group="tsl" label="Follow The Startup Lens" />
+            <a href="https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d" target="_blank" rel="noopener noreferrer" data-analytics-label="Footer WhatsApp Channel" className="inline-flex min-h-11 items-center rounded-full border border-emerald-300/30 bg-emerald-300/10 px-4 py-2 font-sans text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/20">
+              Follow our WhatsApp Channel
+            </a>
             <SocialLinks group="dennis" label="Founder & CEO Dennis Asiedu" />
             <div className="pt-2">
               <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/10 px-4 py-1.5 font-sans text-xs font-semibold text-sky-200">

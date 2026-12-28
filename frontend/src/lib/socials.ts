@@ -4,6 +4,7 @@ export interface SocialContent {
   tslTiktok: string;
   tslYoutube: string;
   tslX: string;
+  tslWhatsapp: string;
   dennisInstagram: string;
   dennisLinkedin: string;
   dennisGithub: string;
@@ -11,12 +12,15 @@ export interface SocialContent {
   dennisFacebook: string;
 }
 
+export const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d";
+
 export const SOCIAL_DEFAULTS: SocialContent = {
   visible: true,
   tslInstagram: "https://www.instagram.com/the.startuplens",
   tslTiktok: "https://www.tiktok.com/@the.startuplens",
   tslYoutube: "https://www.youtube.com/@thestartuplens2",
   tslX: "https://x.com/TheStartupLens",
+  tslWhatsapp: WHATSAPP_CHANNEL_URL,
   dennisInstagram: "https://www.instagram.com/dennis.asiedu1",
   dennisLinkedin: "https://www.linkedin.com/in/dennis-asiedu",
   dennisGithub: "https://github.com/dennis-000",
@@ -30,6 +34,7 @@ export const TSL_SAME_AS = [
   SOCIAL_DEFAULTS.tslTiktok,
   SOCIAL_DEFAULTS.tslYoutube,
   SOCIAL_DEFAULTS.tslX,
+  SOCIAL_DEFAULTS.tslWhatsapp,
 ];
 
 export const DENNIS_SAME_AS = [

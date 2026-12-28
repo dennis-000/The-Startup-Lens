@@ -18,6 +18,7 @@ import type { NewsletterDeps } from "../../modules/newsletter/service.js";
 import { createMediaRoutes } from "../../modules/media/mediaRoutes.js";
 import { createAdminRoutes } from "../../modules/admin/adminRoutes.js";
 import { createSiteContentRoutes } from "../../modules/site-content/siteContentRoutes.js";
+import { createAnalyticsAdminRoutes, createAnalyticsRoutes } from "../../modules/analytics/analytics.js";
 
 type RouteDeps = {
   pool: pg.Pool;
@@ -41,8 +42,10 @@ export const registerRoutes = (app: Express, deps: RouteDeps): void => {
   app.use("/api/contact", createContactRoutes(deps.pool));
   app.use("/api/newsletter", createNewsletterRoutes(deps.newsletter));
   app.use("/api/media", createMediaRoutes(deps.pool, deps.auth));
+  app.use("/api/analytics", createAnalyticsRoutes(deps.pool, deps.auth));
   // Newsletter admin must mount before the generic /api/admin/:entity
   // routes so /api/admin/newsletter/* is not read as an entity name.
+  app.use("/api/admin/analytics", createAnalyticsAdminRoutes(deps.pool, deps.auth));
   app.use(
     "/api/admin/newsletter",
     createNewsletterAdminRoutes(deps.pool, deps.auth, deps.newsletter),

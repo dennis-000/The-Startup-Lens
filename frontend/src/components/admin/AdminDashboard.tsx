@@ -16,12 +16,14 @@ import {
 } from "@/lib/api/admin";
 import { SITE_CONTENT_SECTIONS, effectiveSectionContent } from "@/lib/content/siteContent";
 import NewsletterAdmin from "@/components/admin/NewsletterAdmin";
+import AnalyticsAdmin from "@/components/admin/AnalyticsAdmin";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "newsletter" | "inbox" | "content";
+type Tab = "overview" | "analytics" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "newsletter" | "inbox" | "content";
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "users", label: "Users", icon: Shield },
   { id: "builders", label: "Builders", icon: Users },
   { id: "startups", label: "Startups", icon: Building2 },
@@ -172,7 +174,7 @@ export default function AdminDashboard() {
     if (!user || user.role !== "admin") return;
     setLoading(true);
     setError(null);
-    const task = tab === "overview" ? loadOverview() : tab === "content" ? loadContent() : tab === "newsletter" ? Promise.resolve() : loadList();
+    const task = tab === "overview" ? loadOverview() : tab === "content" ? loadContent() : tab === "newsletter" || tab === "analytics" ? Promise.resolve() : loadList();
     task.catch((err) => setError(err instanceof ApiError ? err.message : "Could not load admin data."))
       .finally(() => setLoading(false));
     // query is applied on submit, not every keystroke
@@ -333,7 +335,7 @@ export default function AdminDashboard() {
             <p className="lens-eyebrow">The Startup Lens · Admin</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Manage the platform</h1>
             <p className="mt-2 max-w-2xl text-white/65">
-              Builders, startups, stories, drops, events, newsletter, inbox and page content — no code changes needed.
+              Visitors, clicks, builders, startups, stories, drops, events, newsletter, inbox and page content — no code changes needed.
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm">
@@ -557,6 +559,7 @@ export default function AdminDashboard() {
           </section>
         ) : null}
 
+        {tab === "analytics" ? <AnalyticsAdmin /> : null}
         {tab === "newsletter" ? <NewsletterAdmin adminEmail={user.email} /> : null}
 
         {!loading && tab === "content" ? (

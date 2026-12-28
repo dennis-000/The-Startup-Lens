@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import { APP_URL } from "@/lib/site";
 import { DENNIS_SAME_AS, TSL_SAME_AS } from "@/lib/socials";
 
@@ -107,6 +108,7 @@ export default function RootLayout({
           }}
         />
         <Analytics />
+        <AnalyticsTracker />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-tsl-blue focus:px-5 focus:py-3 focus:font-sans focus:text-xs focus:font-bold focus:tracking-[0.01em] focus:text-tsl-black"

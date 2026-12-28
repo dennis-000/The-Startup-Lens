@@ -170,6 +170,8 @@ export default function NewsletterForm({
         </div>
         <button
           type="submit"
+          data-analytics-event="newsletter_subscribe_click"
+          data-analytics-label={`Newsletter subscribe (${source})`}
           disabled={submitting}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-tsl-blue px-7 py-3 font-sans text-sm font-semibold text-[#12202F] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >

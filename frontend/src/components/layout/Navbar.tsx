@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { name: "Stories", href: "/stories" },
+  { name: "Founder Drops", href: "/founder-drops" },
   { name: "Builders", href: "/builders" },
   { name: "Startups", href: "/startups" },
   { name: "Services", href: "/discover" },
@@ -31,7 +32,13 @@ const COMMUNITY_LINKS: Array<{
   {
     name: "Join Community",
     href: "/community",
-    desc: "WhatsApp group & channel",
+    desc: "Community, events & updates",
+  },
+  {
+    name: "WhatsApp Channel",
+    href: "https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d",
+    desc: "New episodes & founder stories",
+    external: true,
   },
   { name: "Submit a Story", href: "/submit", desc: "Pitch your build" },
   { name: "Contact Us", href: "/contact", desc: "Partnerships & press" },
@@ -153,6 +160,7 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
+                data-analytics-label={`Nav: ${link.name}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative inline-flex min-h-11 items-center rounded-full px-2.5 py-1.5 font-sans text-sm font-medium tracking-[-0.01em] transition-all duration-200 xl:px-3",
@@ -229,6 +237,7 @@ export default function Navbar() {
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-analytics-label={item.name}
                           onClick={() => setCommunityOpen(false)}
                           className={itemClass}
                         >
@@ -330,6 +339,7 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
+                  data-analytics-label={`Mobile nav: ${link.name}`}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-11 items-center justify-between border-b border-white/[0.08] py-2 font-sans text-2xl font-semibold tracking-[-0.03em] transition-colors",
@@ -354,6 +364,7 @@ export default function Navbar() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-analytics-label={item.name}
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex min-h-11 items-center rounded-full border border-white/10 bg-white/[0.06] px-4 py-2.5 font-sans text-sm font-semibold text-white hover:border-sky-300/40 hover:text-sky-200"
                     >

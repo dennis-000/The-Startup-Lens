@@ -7,6 +7,7 @@ import JournalSection from "@/components/landing/journal/section/JournalSection"
 import FaqSection from "@/components/landing/faq/section/FaqSection";
 import ClosingSection from "@/components/landing/closing/ClosingSection";
 import Newsletter from "@/components/newsletter/Newsletter";
+import FounderDropsSection from "@/components/landing/founder-drops/FounderDropsSection";
 import RouteLoading from "@/components/shared/loading/RouteLoading";
 import {
   fetchPublicBuilderJourneys,
@@ -58,6 +59,7 @@ const MarketingHomeContent = async () => {
         content={siteContent["home.lenses"]}
       />
       <JournalSection stories={stories} content={siteContent["home.journal"]} />
+      <FounderDropsSection drops={drops} />
       <Newsletter />
       <FaqSection content={siteContent["home.faq"]} />
       <ClosingSection

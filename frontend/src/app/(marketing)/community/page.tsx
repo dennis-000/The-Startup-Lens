@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 
 const WHATSAPP_COMMUNITY_URL = process.env.NEXT_PUBLIC_WHATSAPP_COMMUNITY_URL || "";
 
-const WHATSAPP_CHANNEL_URL = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || "";
+const WHATSAPP_CHANNEL_URL = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || "https://whatsapp.com/channel/0029Vb7U01g3LdQbdsk6lJ0d";
 
 export default async function CommunityPage() {
   const siteContent = await fetchPublicSiteContent();
@@ -116,6 +116,7 @@ export default async function CommunityPage() {
               <div className="mt-8">
                 <a
                   href={communityUrl || "/contact"}
+                  data-analytics-label="Community WhatsApp Community"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-tsl-blue px-6 py-3.5 font-display text-xs font-bold tracking-[0.01em] text-tsl-black transition-opacity hover:opacity-90"
@@ -166,6 +167,7 @@ export default async function CommunityPage() {
               <div className="mt-8">
                 <a
                   href={channelUrl || "/contact"}
+                  data-analytics-label="Community WhatsApp Channel"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-tsl-blue bg-transparent px-6 py-3.5 font-display text-xs font-bold tracking-[0.01em] text-tsl-blue transition-colors hover:bg-tsl-blue hover:text-tsl-black"

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
-import { Play, ArrowUpRight, Clock } from "lucide-react";
+import { Play, ArrowUpRight, Clock, MessageCircle } from "lucide-react";
+import { WHATSAPP_CHANNEL_URL } from "@/lib/socials";
 import { fetchPublicFounderDrops, fetchPublicSiteContent } from "@/lib/api/public";
 import { resolveContent, SECTION_DEFAULTS } from "@/lib/content/siteContent";
 
@@ -56,6 +57,19 @@ export default async function FounderDropsPage() {
             Watch the clip, then follow the link on each drop to read the full
             story and explore the startup behind it.
           </p>
+          <ol className="grid gap-3 sm:grid-cols-3" aria-label="How Founder Drops work">
+            {[
+              ["1", "Watch the clip", "A 30–90 second founder moment."],
+              ["2", "Open the full story", "Get the context, startup and episode."],
+              ["3", "Follow or submit", "Join WhatsApp or send your build."],
+            ].map(([number, title, detail]) => (
+              <li key={number} className="rounded-3xl border border-white/10 bg-white/[0.045] p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#BFE6FA] text-sm font-bold text-[#12202F]">{number}</span>
+                <h2 className="mt-3 font-semibold text-tsl-white">{title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-tsl-grey">{detail}</p>
+              </li>
+            ))}
+          </ol>
           <div className="flex flex-wrap gap-3">
             <Link href="/submit" className="lens-btn lens-btn-primary">
               Submit your founder drop
@@ -64,6 +78,9 @@ export default async function FounderDropsPage() {
             <Link href="/stories" className="lens-btn lens-btn-secondary">
               Read full stories
             </Link>
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" data-analytics-label="Founder Drops WhatsApp Channel" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-300/10 px-5 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-300/20">
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp Channel
+            </a>
           </div>
         </div>
 
@@ -88,6 +105,7 @@ export default async function FounderDropsPage() {
                 <Link
                   href={`/founder-drops/${drop.slug}`}
                   aria-label={`Watch founder drop: ${drop.title}`}
+                  data-analytics-label={`Founder Drop card: ${drop.title}`}
                   className="relative block h-52 w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue"
                 >
                   <SafeImage unoptimized

@@ -1,4 +1,4 @@
-import { SOCIAL_DEFAULTS } from "@/lib/socials";
+import { SOCIAL_DEFAULTS, WHATSAPP_CHANNEL_URL } from "@/lib/socials";
 export type SiteContentMap = Record<string, Record<string, unknown>>;
 
 export interface HeroContent {
@@ -102,6 +102,7 @@ export const SITE_CONTENT_SECTIONS: { key: string; label: string; fields: string
   { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/contact" },
   { key: "global.footer", label: "Footer", fields: ["headlineLead", "headlineHighlight", "subcopy", "blurb", "badge"] , preview: "/" },
   { key: "global.nav", label: "Navigation", fields: ["ctaLabel", "ctaHref"] , preview: "/" },
+  { key: "global.socials", label: "Social links", fields: ["tslInstagram", "tslTiktok", "tslYoutube", "tslX", "tslWhatsapp", "dennisInstagram", "dennisLinkedin", "dennisGithub", "dennisX", "dennisFacebook"] , preview: "/contact" },
 ];
 
 export interface SectionContent {
@@ -153,10 +154,10 @@ export const SECTION_DEFAULTS: Record<string, SectionContent> = {
   "startups.masthead": section({ eyebrow: "The Index", headlineLead: "Ideas shaping", headlineHighlight: "everyday life.", description: "The problems people live with, the founders building around them, and the reality on the ground." }),
   "startups.cta": section({ eyebrow: "Put it on the index", headlineLead: "Building something people need?", description: "Add your venture to the index and show the problem, the people, and the reality behind the build.", ctaLabel: "Submit your startup", ctaHref: "/submit" }),
   "events.page": section({ eyebrow: "Events", headlineLead: "Events worth", headlineHighlight: "showing up for.", description: "Startup, tech and business gatherings we are tracking and covering — starting in Accra." }),
-  "founderDrops.page": section({ eyebrow: "Founder Drops", headlineLead: "Founders,", headlineHighlight: "in their own words.", description: "Short clips from founder conversations — a lesson in under a few minutes, each leading to the full story and the startup behind it." }),
+  "founderDrops.page": section({ eyebrow: "Founder Drops · short founder clips", headlineLead: "Founder Drops:", headlineHighlight: "short clips, big lessons.", description: "Founder Drops are 30–90 second moments from founder conversations — the hard lesson, the turning point, the line worth replaying. Watch a clip, then open the full story or episode behind it." }),
   "discover.page": section({ eyebrow: "Services", headlineLead: "Coverage that", headlineHighlight: "builders can use.", description: "Event coverage, founder profiles and partnership content — produced by The Startup Lens, clearly labelled.", ctaLabel: "Book a discovery call", ctaHref: "/contact" }),
   "discover.services": section({ eyebrow: "What we offer", headlineLead: "Pick the coverage", headlineHighlight: "that fits.", description: "Editorial coverage is never for sale. Paid work is production and clearly labelled featured placement." }),
-  "community.page": section({ eyebrow: "Community", headlineLead: "Builders,", headlineHighlight: "in conversation.", description: "Our community lives on WhatsApp — daily engagement, event notes and builder introductions." }),
+  "community.page": section({ eyebrow: "Community", headlineLead: "Builders,", headlineHighlight: "in conversation.", description: "Our community lives on WhatsApp — daily engagement, event notes and builder introductions.", whatsappChannelUrl: WHATSAPP_CHANNEL_URL }),
   "submit.page": section({ eyebrow: "Submit", headlineLead: "Put your build", headlineHighlight: "on the record.", description: "Submit a story for admin review — nothing publishes automatically. We verify, may edit for clarity, and publish approved stories." }),
   "about.masthead": section({ eyebrow: "About the Lens", headlineLead: "Built to", headlineHighlight: "notice.", description: "The Startup Lens exists to notice the builders, ideas and journeys that are easy to miss, then keep them on the record while they happen." }),
   "about.problem": section({ eyebrow: "The problem", headlineLead: "Great work goes", headlineHighlight: "unrecorded.", body: "Across Ghana and Africa, founders test ideas every day with little documentation. By the time headlines arrive, the early story is lost." }),
