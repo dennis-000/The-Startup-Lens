@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { fetchPublicStories } from "@/lib/api/public";
+import { ownStoriesFirst } from "@/lib/contentPriority";
 import StoriesMasthead from "@/components/stories/hero/StoriesMasthead";
 import FeaturedStory from "@/components/stories/featured/FeaturedStory";
 import StoryFeed from "@/components/stories/feed/StoryFeed";
@@ -39,8 +40,10 @@ export const metadata: Metadata = {
 };
 
 export default async function StoriesListingPage() {
-  const stories = await fetchPublicStories();
-  const featuredStory = stories.find((story) => story.featured) ?? stories[0];
+  const stories = ownStoriesFirst(await fetchPublicStories());
+  const featuredStory =
+    stories.find((story) => story.slug === "hardest-part-building-startup-as-student") ??
+    stories.find((story) => story.featured) ?? stories[0];
   const latestStories = featuredStory
     ? stories.filter((story) => story.id !== featuredStory.id)
     : stories;

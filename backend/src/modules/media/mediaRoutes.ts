@@ -4,11 +4,13 @@ import type pg from "pg";
 import type { AuthConfig } from "../../config/auth/loadAuthConfig.js";
 import { AppError } from "../../http/errors/AppError.js";
 import { requireAuth } from "../../http/middleware/auth/requireAuth.js";
+import { requireAdmin } from "../../http/middleware/auth/requireAdmin.js";
 import { successEnvelope } from "../../http/response/envelope.js";
 import { parseJsonObject } from "../../http/validation/parseJsonBody.js";
 import { readRequiredString } from "../../http/validation/readFields.js";
 
 export const MAX_AVATAR_BYTES = 768 * 1024;
+export const MAX_ADMIN_IMAGE_BYTES = 2 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const sniffContentType = (data: Buffer): string | null => {
@@ -18,24 +20,27 @@ const sniffContentType = (data: Buffer): string | null => {
   return null;
 };
 
-export const parseAvatarUpload = (contentType: string, dataBase64: string): Buffer => {
+export const parseImageUpload = (contentType: string, dataBase64: string, maxBytes = MAX_AVATAR_BYTES, label = "Profile picture"): Buffer => {
   if (!ALLOWED_TYPES.has(contentType)) {
-    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_TYPE", message: "Profile picture must be a JPEG, PNG or WebP image" });
+    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_TYPE", message: `${label} must be a JPEG, PNG or WebP image` });
   }
   const cleaned = dataBase64.replace(/^data:[^;]+;base64,/, "").replace(/\s/g, "");
   if (!cleaned || !/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) {
-    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_DATA", message: "Profile picture data is invalid" });
+    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_DATA", message: `${label} data is invalid` });
   }
   const data = Buffer.from(cleaned, "base64");
-  if (data.length === 0 || data.length > MAX_AVATAR_BYTES) {
-    throw new AppError({ statusCode: 400, code: "IMAGE_TOO_LARGE", message: "Profile picture must be 768 KB or smaller after cropping" });
+  if (data.length === 0 || data.length > maxBytes) {
+    throw new AppError({ statusCode: 400, code: "IMAGE_TOO_LARGE", message: `${label} must be ${Math.round(maxBytes / 1024)} KB or smaller` });
   }
   // Never trust the declared type alone: the bytes must match it.
   if (sniffContentType(data) !== contentType) {
-    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_DATA", message: "Profile picture data does not match its image type" });
+    throw new AppError({ statusCode: 400, code: "INVALID_IMAGE_DATA", message: `${label} data does not match its image type` });
   }
   return data;
 };
+
+export const parseAvatarUpload = (contentType: string, dataBase64: string): Buffer =>
+  parseImageUpload(contentType, dataBase64, MAX_AVATAR_BYTES, "Profile picture");
 
 const mediaUrl = (req: Request, id: string): string => {
   const proto = (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0] || req.protocol;
@@ -79,6 +84,30 @@ export const createMediaRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
         data: { media: { id, url, contentType, byteSize: data.length } },
         code: "MEDIA_AVATAR_SAVED",
         requestId: req.requestId,
+      }));
+    } catch (error) { next(error); }
+  });
+
+
+  // Admin image upload for event flyers / portfolio pictures. Stored in
+  // media_assets like avatars; returns a public URL to save on the record.
+  router.post("/admin-upload", requireAdmin(pool, auth), async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.auth) throw new AppError({ statusCode: 401, code: "AUTH_REQUIRED", message: "Authentication required" });
+      const body = parseJsonObject(req.body);
+      const contentType = readRequiredString(body, "contentType");
+      const kind = typeof body.kind === "string" && /^[a-z-]{2,30}$/.test(body.kind) ? body.kind : "admin-image";
+      const data = parseImageUpload(contentType, readRequiredString(body, "dataBase64"), MAX_ADMIN_IMAGE_BYTES, "Image");
+      const inserted = await pool.query<{ id: string }>(
+        `INSERT INTO media_assets (owner_user_id, kind, content_type, byte_size, data)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [req.auth.id, kind, contentType, data.length, data],
+      );
+      const id = inserted.rows[0]!.id;
+      res.status(201).json(successEnvelope({
+        httpStatus: 201, message: "Image uploaded",
+        data: { media: { id, url: mediaUrl(req, id), contentType, byteSize: data.length } },
+        code: "MEDIA_ADMIN_IMAGE_SAVED", requestId: req.requestId,
       }));
     } catch (error) { next(error); }
   });

@@ -24,6 +24,7 @@ export interface EventItem {
   category: EventCategory;
   description: string;
   flyerUrl: string;
+  sourceUrl?: string;
   registrationUrl: string;
   registrationPlatform: string;
   featured?: boolean;
@@ -189,7 +190,8 @@ export default function EventsDirectory({ events }: { events: EventItem[] }) {
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-tsl-surface lg:col-span-5 lg:aspect-auto lg:min-h-[340px]">
               <SafeImage unoptimized
                 src={featuredEvent.flyerUrl}
-                alt={`${featuredEvent.title} flyer`}
+                alt={`${featuredEvent.title} official organiser image`}
+                fallbackLabel={featuredEvent.title}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 42vw"
@@ -211,6 +213,7 @@ export default function EventsDirectory({ events }: { events: EventItem[] }) {
                 <p className="mt-4 font-inter text-base leading-relaxed text-tsl-white-soft">
                   {featuredEvent.description}
                 </p>
+                {featuredEvent.flyerUrl ? <p className="mt-3 text-xs text-tsl-grey">Image: official organiser page{featuredEvent.sourceUrl ? <> · <a className="underline" href={featuredEvent.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></> : null}</p> : <p className="mt-3 text-xs text-tsl-grey">Official flyer to be added by the organiser.</p>}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-tsl-surface-border pt-6">
@@ -266,7 +269,8 @@ export default function EventsDirectory({ events }: { events: EventItem[] }) {
                 <div className="relative aspect-[5/4] w-full overflow-hidden bg-tsl-surface">
                   <SafeImage unoptimized
                     src={event.flyerUrl}
-                    alt={`${event.title} flyer`}
+                    alt={`${event.title} official organiser image`}
+                    fallbackLabel={event.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -287,6 +291,7 @@ export default function EventsDirectory({ events }: { events: EventItem[] }) {
                     <p className="mt-2.5 line-clamp-3 font-inter text-sm leading-relaxed text-tsl-white-soft">
                       {event.description}
                     </p>
+                    {event.flyerUrl ? <p className="mt-2 text-[11px] text-tsl-grey">Image: official organiser page{event.sourceUrl ? <> · <a className="underline" href={event.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></> : null}</p> : <p className="mt-2 text-[11px] text-tsl-grey">Official flyer to be added.</p>}
                   </div>
 
                   <div className="mt-6 space-y-4 border-t border-tsl-surface-border pt-4">

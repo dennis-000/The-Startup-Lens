@@ -115,3 +115,11 @@ export type EcosystemStat = {
   value: string;
   change?: string;
 };
+
+export type PortfolioItem = {
+  id: string; slug: string; title: string; category: string;
+  summary: string; description: string; clientName: string; location: string;
+  imageUrl: string; videoUrl: string; storySlug: string;
+  deliveredItems: string[]; featured: boolean; published: boolean;
+  sortOrder: number; createdAt: string; updatedAt: string;
+};

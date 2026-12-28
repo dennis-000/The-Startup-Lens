@@ -196,7 +196,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                     </a>
                   )}
                 </div>
-                <VideoEmbed videoUrl={videoUrl} thumbnailUrl={story.coverImageUrl} title={story.videoTitle || story.title} analyticsLabel={`Story full video play: ${story.title}`} />
+                <VideoEmbed autoplayMuted videoUrl={videoUrl} thumbnailUrl={story.coverImageUrl} title={story.videoTitle || story.title} analyticsLabel={`Story full video play: ${story.title}`} />
               </section>
             ) : (
               <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#12202F] sm:aspect-[16/8]">

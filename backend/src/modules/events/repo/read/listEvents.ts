@@ -19,7 +19,7 @@ export const listEvents = async (
 ): Promise<{ events: Event[]; total: number }> => {
   const result = await pool.query<EventRow & { total_count: string }>(
     `SELECT id, title, date, time, location, country, type, category,
-            description, flyer_url, registration_url, registration_platform,
+            description, flyer_url, source_url, registration_url, registration_platform,
             featured, created_at, COUNT(*) OVER() AS total_count
      FROM events
      WHERE published = true

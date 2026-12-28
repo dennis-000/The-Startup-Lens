@@ -16,10 +16,10 @@ interface JournalSectionProps {
 export default function JournalSection({ stories, content: remote }: JournalSectionProps) {
   const content = resolveContent(SECTION_DEFAULTS["home.journal"], remote);
   if (!content.visible) return null;
-  const latestStories = stories.slice(0, 3);
+  const latestStories = stories.slice(0, 4);
 
   return (
-    <section className="lens-section-light relative bg-tsl-black-soft py-24 sm:py-32">
+    <section className="lens-section-light relative bg-tsl-black-soft py-14 sm:py-20">
       <div className="mx-auto w-full max-w-container px-6 sm:px-10 lg:px-16 xl:px-20">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <SectionIntro
@@ -44,7 +44,7 @@ export default function JournalSection({ stories, content: remote }: JournalSect
         </div>
 
         {latestStories.length > 0 ? (
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {latestStories.map((story, index) => (
               <Reveal key={story.id} delay={index * CARD_STAGGER_SECONDS}>
                 <JournalCard story={story} />

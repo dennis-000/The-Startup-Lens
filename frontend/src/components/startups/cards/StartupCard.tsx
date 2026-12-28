@@ -24,13 +24,13 @@ export default function StartupCard({
   return (
     <Link
       href={`/startups/${startup.slug}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-tsl-surface-elevated transition-colors duration-300 border border-tsl-surface-border/80 hover:border-tsl-blue/60 hover:shadow-[0_16px_40px_-18px_rgba(56,189,248,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue focus-visible:ring-offset-2 focus-visible:ring-offset-tsl-black"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[22px] bg-tsl-surface-elevated transition-colors duration-300 border border-tsl-surface-border/80 hover:border-tsl-blue/60 hover:shadow-[0_16px_40px_-18px_rgba(56,189,248,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue focus-visible:ring-offset-2 focus-visible:ring-offset-tsl-black"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-tsl-surface">
         {startup.coverImageUrl ? (
           <SafeImage
             src={startup.coverImageUrl}
-            alt={startup.name}
+            alt={`Illustrative ${startup.category} image for ${startup.name}`}
             fill
             priority={priority}
             unoptimized
@@ -67,9 +67,9 @@ export default function StartupCard({
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-display text-2xl font-bold leading-[1.05] tracking-[-0.02em] text-tsl-white transition-colors duration-300 group-hover:text-tsl-blue sm:text-[26px]">
+          <h3 className="font-display text-xl font-bold leading-[1.05] tracking-[-0.02em] text-tsl-white transition-colors duration-300 group-hover:text-tsl-blue sm:text-[26px]">
             {startup.name}
           </h3>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-tsl-surface-border bg-tsl-surface text-tsl-white transition-colors duration-300 group-hover:border-tsl-blue group-hover:bg-tsl-blue group-hover:text-tsl-black">
@@ -119,6 +119,7 @@ export default function StartupCard({
             <span />
           )}
 
+          <span className="text-[10px] font-medium text-tsl-grey/80">Sourced from ecosystem · illustrative image</span>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium tracking-[0.01em] text-tsl-blue transition-colors duration-300 group-hover:underline">
             Read the story
             <ArrowUpRight className="h-3.5 w-3.5" />

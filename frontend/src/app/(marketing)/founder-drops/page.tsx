@@ -88,7 +88,7 @@ export default async function FounderDropsPage() {
 
         {drops.length === 0 ? (
           <div className="surface-card rounded-[2rem] border border-white/10 p-10 text-center shadow-[0_28px_60px_-30px_rgba(0,0,0,0.7)] sm:p-14">
-            <p className="font-display text-xl font-bold tracking-tight text-tsl-white">
+            <p className="font-display text-base font-bold sm:text-lg tracking-tight text-tsl-white">
               No founder drops published yet
             </p>
             <p className="mt-2 font-inter text-sm text-tsl-grey">
@@ -96,7 +96,7 @@ export default async function FounderDropsPage() {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {drops.map((drop) => {
             const isShort = isFounderDropShort(drop);
             return (
@@ -110,7 +110,7 @@ export default async function FounderDropsPage() {
                   href={`/founder-drops/${drop.slug}`}
                   aria-label={`Watch founder drop: ${drop.title}`}
                   data-analytics-label={`${isShort ? "Founder Drop Short card" : "Founder Drop card"}: ${drop.title}`}
-                  className={`relative block w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue ${isShort ? "aspect-[9/16] max-h-[520px]" : "h-52"}`}
+                  className={`relative block w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue ${isShort ? "aspect-[9/16] max-h-[420px]" : "h-52"}`}
                 >
                   <SafeImage unoptimized
                     src={drop.videoThumbnailUrl}
@@ -139,14 +139,14 @@ export default async function FounderDropsPage() {
                   ) : null}
                 </Link>
 
-                <div className="p-6 space-y-4">
-                  <h2 className="font-display text-xl font-bold tracking-tight text-tsl-white group-hover:text-tsl-blue transition-colors">
+                <div className="p-4 space-y-3">
+                  <h2 className="font-display text-base font-bold sm:text-lg tracking-tight text-tsl-white group-hover:text-tsl-blue transition-colors">
                     <Link href={`/founder-drops/${drop.slug}`} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue">
                       {drop.title}
                     </Link>
                   </h2>
 
-                  <blockquote className="border-l-2 border-sky-300/60 pl-3 text-base leading-relaxed text-tsl-white-soft/90">
+                  <blockquote className="border-l-2 border-sky-300/60 pl-3 text-sm line-clamp-3 leading-relaxed text-tsl-white-soft/90">
                     &ldquo;{drop.quote}&rdquo;
                   </blockquote>
                 </div>

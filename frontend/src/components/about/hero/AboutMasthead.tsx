@@ -8,7 +8,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Compass, UserPlus } from "lucide-react";
 
-const HERO_IMAGE = "/logos/pexels-kingjulas-10353711 (1).jpg";
+const HERO_IMAGE = "/two-men-producing-radio-show-at-home.jpg"; // documentary/podcast production, matches what we do; replace with own shoot photo in admin era
 const CITIES = ["Accra", "Ghana first", "Founding cohort"];
 
 const ENTRANCE_DURATION_SECONDS = 0.8;
@@ -26,7 +26,7 @@ export default function AboutMasthead() {
       <div className="lens-fade-y absolute inset-0">
         <SafeImage
           src={HERO_IMAGE}
-          alt="The Startup Lens — builders at work"
+          alt="The Startup Lens recording a founder conversation"
           fill
           priority
           unoptimized
@@ -48,9 +48,8 @@ export default function AboutMasthead() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="lens-chip">Vol. 01</span>
-            <span className="lens-chip">{new Date().getFullYear()}</span>
             <span className="lens-chip">Accra-based</span>
+            <span className="lens-chip">Ghana first</span>
           </div>
         </motion.div>
 

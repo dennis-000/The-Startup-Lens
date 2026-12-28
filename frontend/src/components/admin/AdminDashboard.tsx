@@ -18,8 +18,9 @@ import { SITE_CONTENT_SECTIONS, effectiveSectionContent } from "@/lib/content/si
 import NewsletterAdmin from "@/components/admin/NewsletterAdmin";
 import AnalyticsAdmin from "@/components/admin/AnalyticsAdmin";
 import { cn } from "@/lib/utils";
+import { uploadAdminImageApi } from "@/lib/api/media";
 
-type Tab = "overview" | "analytics" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "newsletter" | "inbox" | "content";
+type Tab = "overview" | "analytics" | "users" | "builders" | "startups" | "stories" | "founder-drops" | "events" | "portfolio" | "newsletter" | "inbox" | "content";
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -30,19 +31,20 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "stories", label: "Stories", icon: Newspaper },
   { id: "founder-drops", label: "Founder Drops", icon: Clapperboard },
   { id: "events", label: "Events", icon: CalendarDays },
+  { id: "portfolio", label: "Portfolio", icon: Clapperboard },
   { id: "newsletter", label: "Newsletter", icon: Mail },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "content", label: "Site Content", icon: Settings2 },
 ];
 
-const ENTITY_TABS: Tab[] = ["users", "builders", "startups", "stories", "founder-drops", "events"];
+const ENTITY_TABS: Tab[] = ["users", "builders", "startups", "stories", "founder-drops", "events", "portfolio"];
 const INBOX_ENTITIES = [
   { id: "story-submissions", label: "Story submissions" },
   { id: "submissions", label: "Submissions" },
   { id: "contact", label: "Contact messages" },
 ] as const;
 
-const CREATE_FIELDS: Record<string, { name: string; label: string; required?: boolean; textarea?: boolean; numeric?: boolean }[]> = {
+const CREATE_FIELDS: Record<string, { name: string; label: string; required?: boolean; textarea?: boolean; numeric?: boolean; image?: boolean }[]> = {
   startups: [
     { name: "name", label: "Name", required: true }, { name: "slug", label: "Slug", required: true },
     { name: "tagline", label: "Tagline", required: true },
@@ -63,7 +65,7 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "title", label: "Title", required: true }, { name: "slug", label: "Slug", required: true },
     { name: "excerpt", label: "Excerpt", required: true, textarea: true },
     { name: "content", label: "Content", required: true, textarea: true },
-    { name: "cover_image_url", label: "Cover image URL" },
+    { name: "cover_image_url", label: "Cover image (upload or paste URL)", image: true },
     { name: "category", label: "Category (founder/startup/ecosystem/insight)" },
     { name: "source_url", label: "Source URL" },
     { name: "youtube_video_id", label: "YouTube video ID" },
@@ -107,10 +109,22 @@ const CREATE_FIELDS: Record<string, { name: string; label: string; required?: bo
     { name: "country", label: "Country", required: true },
     { name: "description", label: "Description", required: true, textarea: true },
     { name: "registration_url", label: "Registration URL" },
-    { name: "flyer_url", label: "Flyer image URL" },
+    { name: "flyer_url", label: "Event flyer image (upload or paste URL)", image: true },
     { name: "source_url", label: "Source URL" },
     { name: "category", label: "Category (Demo Day/Workshop/Hackathon/Summit/Meetup/Live Showcase)" },
     { name: "type", label: "Type (In-Person/Virtual)" },
+  ],
+  portfolio: [
+    { name: "title", label: "Project title", required: true }, { name: "slug", label: "Slug", required: true },
+    { name: "category", label: "Category (Event coverage/Documentary/Podcast/Photography/Shorts/Reels/Partnerships)" },
+    { name: "summary", label: "Short summary", textarea: true },
+    { name: "description", label: "Full description", textarea: true },
+    { name: "client_name", label: "Client / event / startup" }, { name: "location", label: "Location" },
+    { name: "image_url", label: "Project picture (upload or paste URL)", image: true },
+    { name: "video_url", label: "Video URL (YouTube/Short)" },
+    { name: "story_slug", label: "Related story slug" },
+    { name: "delivered_items", label: "Delivered items (one per line)", textarea: true },
+    { name: "sort_order", label: "Sort order (higher shows first)", numeric: true },
   ],
 };
 
@@ -256,11 +270,36 @@ export default function AdminDashboard() {
     for (const field of CREATE_FIELDS[entity] ?? []) {
       const camel = field.name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
       const value = row[field.name] ?? row[camel];
-      values[field.name] = typeof value === "string" || typeof value === "number" ? String(value) : "";
+      values[field.name] = Array.isArray(value) ? value.join("\n") : typeof value === "string" || typeof value === "number" ? String(value) : "";
     }
     setCreateValues(values);
     setEditingId(row.id);
     setCreateOpen(true);
+  };
+
+
+  const uploadImageField = async (fieldName: string, file: File) => {
+    setError(null);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Could not read that image.");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob) throw new Error("Could not compress that image.");
+      const buffer = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      buffer.forEach((byte) => { binary += String.fromCharCode(byte); });
+      const media = await uploadAdminImageApi("image/jpeg", btoa(binary), entity === "events" ? "event-flyer" : "portfolio-image");
+      setCreateValues((values) => ({ ...values, [fieldName]: media.url }));
+      flash("Image uploaded. Save the form to publish it.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Image upload failed.");
+    }
   };
 
   const submitContent = async (event: React.FormEvent) => {
@@ -280,6 +319,7 @@ export default function AdminDashboard() {
     { label: "Stories published", value: overview.published_stories ?? 0, icon: Newspaper },
     { label: "Founder drops", value: overview.founder_drops ?? 0, icon: Clapperboard },
     { label: "Events", value: overview.events ?? 0, icon: CalendarDays },
+    { label: "Portfolio projects", value: overview.portfolio_items ?? 0, icon: Clapperboard },
     { label: "Pending story submissions", value: overview.pending_story_submissions ?? 0, icon: FileText },
     { label: "Pending submissions", value: overview.pending_submissions ?? 0, icon: FileText },
     { label: "Contact messages", value: overview.contact_messages ?? 0, icon: Mail },
@@ -455,6 +495,18 @@ export default function AdminDashboard() {
                     ) : (
                       <input required={field.required} type={field.numeric ? "number" : "text"} inputMode={field.numeric ? "numeric" : undefined} value={createValues[field.name] ?? ""} onChange={(e) => setCreateValues({ ...createValues, [field.name]: e.target.value })} className={inputClass} />
                     )}
+                    {field.image ? (
+                      <span className="mt-2 flex flex-wrap items-center gap-3">
+                        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-[#BFE6FA] px-4 py-2 text-sm font-semibold text-[#12202F]">
+                          Upload image
+                          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadImageField(field.name, file); e.target.value = ""; }} />
+                        </label>
+                        {createValues[field.name] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={createValues[field.name]} alt="Uploaded preview" className="h-16 w-24 rounded-xl object-cover" />
+                        ) : <span className="text-xs text-white/50">No image yet — upload a flyer/picture or paste a URL above.</span>}
+                      </span>
+                    ) : null}
                   </label>
                 ))}
                 <div className="sm:col-span-2">
@@ -548,7 +600,7 @@ export default function AdminDashboard() {
                         Edit
                       </button>
                     ) : null}
-                    {typeof row.slug === "string" && ["stories", "startups", "founder-drops"].includes(entity) ? (
+                    {typeof row.slug === "string" && ["stories", "startups", "founder-drops", "portfolio"].includes(entity) ? (
                       <Link href={`/${entity}/${row.slug}`} target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-4 py-2 text-sm text-white/80 hover:bg-white/[0.06]">
                         View live
                       </Link>

@@ -96,7 +96,8 @@ export default async function ServicesPage() {
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/stories"
+                  href="/portfolio"
+                  data-analytics-label="Services See our editorial work portfolio"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-tsl-dark-grey px-6 py-3.5 font-display text-xs font-bold tracking-[0.01em] text-tsl-white transition-colors hover:border-tsl-blue hover:text-tsl-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tsl-blue focus-visible:ring-offset-2 focus-visible:ring-offset-tsl-black"
                 >
                   <span>See our editorial work</span>

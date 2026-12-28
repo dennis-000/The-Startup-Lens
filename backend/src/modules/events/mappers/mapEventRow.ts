@@ -11,6 +11,7 @@ export type EventRow = {
   category: EventCategory;
   description: string;
   flyer_url: string;
+  source_url?: string | null;
   registration_url: string;
   registration_platform: string;
   featured: boolean;
@@ -29,6 +30,7 @@ export const mapEventRow = (row: EventRow): Event => {
     category: row.category,
     description: row.description,
     flyerUrl: row.flyer_url,
+    sourceUrl: row.source_url ?? undefined,
     registrationUrl: row.registration_url,
     registrationPlatform: row.registration_platform,
     featured: row.featured,

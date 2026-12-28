@@ -2,6 +2,7 @@ import SafeImage from "@/components/shared/SafeImage";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { Story } from "@/types";
+import { isOwnStory } from "@/lib/contentPriority";
 
 interface StoryCardProps {
   story: Story;
@@ -18,7 +19,7 @@ export default function StoryCard({
     return (
       <Link
         href={`/stories/${story.slug}`}
-        className="group grid overflow-hidden rounded-[28px] bg-tsl-surface-elevated transition-transform duration-500 ease-out hover:-translate-y-1 md:grid-cols-12"
+        className="group grid overflow-hidden rounded-[22px] bg-tsl-surface-elevated transition-transform duration-500 ease-out hover:-translate-y-1 md:grid-cols-12"
       >
         <div className="relative min-h-[260px] overflow-hidden bg-tsl-surface md:col-span-6 sm:min-h-[320px]">
           <SafeImage
@@ -72,7 +73,7 @@ export default function StoryCard({
   return (
     <Link
       href={`/stories/${story.slug}`}
-      className="group flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-tsl-surface-elevated transition-transform duration-500 ease-out hover:-translate-y-1"
+      className="group flex h-full flex-col justify-between overflow-hidden rounded-[22px] bg-tsl-surface-elevated transition-transform duration-500 ease-out hover:-translate-y-1"
     >
       <div>
         <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -90,25 +91,25 @@ export default function StoryCard({
           </span>
         </div>
 
-        <div className="space-y-3 p-6 sm:p-7">
+        <div className="space-y-2.5 p-4 sm:p-5">
           <div className="flex items-center gap-1.5 text-[10px] tracking-[0.01em] text-tsl-grey">
             <Clock className="h-3 w-3 text-tsl-blue" />
             {story.readingTime} min read
           </div>
 
-          <h3 className="font-display text-lg font-bold leading-snug tracking-[-0.02em] text-tsl-white transition-colors duration-300 group-hover:text-tsl-blue sm:text-xl lg:text-2xl">
+          <h3 className="font-display text-base font-bold leading-snug tracking-[-0.02em] text-tsl-white transition-colors duration-300 group-hover:text-tsl-blue sm:text-lg">
             {story.title}
           </h3>
 
-          <p className="line-clamp-3 font-inter text-xs leading-relaxed text-tsl-white-soft/75 sm:text-sm">
+          <p className="line-clamp-2 font-inter text-xs leading-relaxed text-tsl-white-soft/75 sm:text-sm">
             {story.excerpt}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 px-6 pb-6 sm:px-7 sm:pb-7">
+      <div className="flex items-center justify-between gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
         <span className="truncate text-[10px] tracking-[0.01em] text-tsl-grey">
-          {story.author.name}
+          {story.author.name}{isOwnStory(story) ? " · Startup Lens original" : " · Sourced from ecosystem"}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium tracking-[0.01em] text-tsl-blue transition-colors group-hover:text-tsl-white">
           Read

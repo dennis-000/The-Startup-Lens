@@ -19,6 +19,7 @@ const FOOTER_COLUMNS = [
       { name: "Startup Index", href: "/startups" },
       { name: "Founder Drops", href: "/founder-drops" },
       { name: "Services", href: "/discover" },
+      { name: "Portfolio", href: "/portfolio" },
     ],
   },
   {
