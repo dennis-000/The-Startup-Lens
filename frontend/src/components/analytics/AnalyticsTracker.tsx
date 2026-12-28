@@ -46,14 +46,11 @@ function sendEvent(eventType: EventType, label = "", target = "") {
   };
   const url = `${getApiBaseUrl()}/analytics/events`;
   const body = JSON.stringify(payload);
-  try {
-    if (navigator.sendBeacon) {
-      const queued = navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
-      if (queued) return;
-    }
-  } catch {
-    // Fall through to fetch; analytics must never break the page.
-  }
+  // Do not use sendBeacon here: the API is cross-origin (Vercel -> Render)
+  // and a JSON Blob is not a CORS-safelisted content type. sendBeacon cannot
+  // run the required preflight, so the browser queues it, drops it silently,
+  // and a fetch fallback never runs. keepalive fetch survives navigation and
+  // can complete the normal CORS preflight.
   void fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
