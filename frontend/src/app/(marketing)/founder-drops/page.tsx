@@ -5,6 +5,7 @@ import { Play, ArrowUpRight, Clock, MessageCircle } from "lucide-react";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/socials";
 import { fetchPublicFounderDrops, fetchPublicSiteContent } from "@/lib/api/public";
 import { resolveContent, SECTION_DEFAULTS } from "@/lib/content/siteContent";
+import { isFounderDropShort, sortFounderDrops } from "@/lib/founderDrops";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/founder-drops" },
@@ -36,7 +37,8 @@ export const metadata: Metadata = {
 };
 
 export default async function FounderDropsPage() {
-  const [drops, siteContent] = await Promise.all([fetchPublicFounderDrops(), fetchPublicSiteContent()]);
+  const [fetchedDrops, siteContent] = await Promise.all([fetchPublicFounderDrops(), fetchPublicSiteContent()]);
+  const drops = sortFounderDrops(fetchedDrops);
   const content = resolveContent(SECTION_DEFAULTS["founderDrops.page"], siteContent["founderDrops.page"]);
 
   return (
@@ -54,13 +56,13 @@ export default async function FounderDropsPage() {
           <p className="max-w-2xl font-sans text-base leading-relaxed text-tsl-grey">
             A Founder Drop is a short clip pulled from a longer founder
             conversation — one hard lesson, in the founder&apos;s own words.
-            Watch the clip, then follow the link on each drop to read the full
-            story and explore the startup behind it.
+            Watch the Short first, then continue to the full story and explore
+            the startup behind it.
           </p>
           <ol className="grid gap-3 sm:grid-cols-3" aria-label="How Founder Drops work">
             {[
-              ["1", "Watch the clip", "A 30–90 second founder moment."],
-              ["2", "Open the full story", "Get the context, startup and episode."],
+              ["1", "Watch the Short", "The trailer: one founder moment."],
+              ["2", "Continue to full story", "Get the context, startup and episode."],
               ["3", "Follow or submit", "Join WhatsApp or send your build."],
             ].map(([number, title, detail]) => (
               <li key={number} className="rounded-3xl border border-white/10 bg-white/[0.045] p-5">
@@ -94,8 +96,10 @@ export default async function FounderDropsPage() {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {drops.map((drop) => (
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {drops.map((drop) => {
+            const isShort = isFounderDropShort(drop);
+            return (
             <article
               key={drop.id}
               className="surface-card group flex flex-col justify-between overflow-hidden border border-tsl-dark-grey transition-all duration-300 hover:border-tsl-blue/60"
@@ -105,8 +109,8 @@ export default async function FounderDropsPage() {
                 <Link
                   href={`/founder-drops/${drop.slug}`}
                   aria-label={`Watch founder drop: ${drop.title}`}
-                  data-analytics-label={`Founder Drop card: ${drop.title}`}
-                  className="relative block h-52 w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue"
+                  data-analytics-label={`${isShort ? "Founder Drop Short card" : "Founder Drop card"}: ${drop.title}`}
+                  className={`relative block w-full overflow-hidden bg-tsl-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tsl-blue ${isShort ? "aspect-[9/16] max-h-[520px]" : "h-52"}`}
                 >
                   <SafeImage unoptimized
                     src={drop.videoThumbnailUrl}
@@ -115,6 +119,11 @@ export default async function FounderDropsPage() {
                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-tsl-black via-tsl-black/30 to-transparent" />
+                  {isShort ? (
+                    <span className="absolute left-3 top-3 rounded-full bg-[#BFE6FA] px-3 py-1.5 font-sans text-xs font-bold text-[#12202F]">
+                      Watch the Short
+                    </span>
+                  ) : null}
 
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-14 h-14 rounded-full bg-tsl-black/80 border border-tsl-blue text-tsl-blue flex items-center justify-center group-hover:scale-110 group-hover:bg-tsl-blue group-hover:text-tsl-black transition-all shadow-[0_18px_40px_-18px_rgba(56,189,248,0.55)]">
@@ -146,8 +155,8 @@ export default async function FounderDropsPage() {
               {(drop.storySlug || drop.startupSlug || drop.sourceUrl) ? (
                 <div className="flex flex-wrap gap-x-5 gap-y-1 px-6 pb-2">
                   {drop.storySlug ? (
-                    <Link href={`/stories/${drop.storySlug}`} className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
-                      Read the full story <ArrowUpRight className="h-3.5 w-3.5" />
+                    <Link href={`/stories/${drop.storySlug}`} data-analytics-label={`Founder Drop continue to full story: ${drop.title}`} className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
+                      Continue to full story <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
                   ) : null}
                   {drop.startupSlug ? (
@@ -157,7 +166,7 @@ export default async function FounderDropsPage() {
                   ) : null}
                   {drop.sourceUrl ? (
                     <a href={drop.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-sans text-sm font-semibold text-tsl-blue hover:underline">
-                      Original source <ArrowUpRight className="h-3.5 w-3.5" />
+                      Watch on YouTube <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
                 </div>
@@ -179,7 +188,8 @@ export default async function FounderDropsPage() {
                 </Link>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
         )}
 

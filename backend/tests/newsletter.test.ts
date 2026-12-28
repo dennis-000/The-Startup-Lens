@@ -33,7 +33,7 @@ const drop: Row = {
   video_url: "https://www.youtube.com/watch?v=h0_6TXB4D6w",
   source_url: "https://www.youtube.com/watch?v=h0_6TXB4D6w",
   story_slug: "built-a-bakery-in-college", startup_slug: "",
-  duration: "", featured: true, published: true, created_at: new Date(), total_count: "1",
+  duration: "", sort_order: 0, featured: true, published: true, created_at: new Date(), total_count: "1",
 };
 const digestStories: Row[] = [
   { title: "Fresh story", slug: "fresh-story", excerpt: "Just published", created_at: new Date() },
@@ -687,10 +687,11 @@ test("founder drops expose story/startup links and admin accepts camelCase", asy
   const patched = await fetch(`${base}/api/admin/founder-drops/${DROP_ID}`, {
     method: "PATCH",
     headers: adminHeaders,
-    body: JSON.stringify({ storySlug: "built-a-bakery-in-college", startupSlug: "some-startup", sourceUrl: "https://example.com/source" }),
+    body: JSON.stringify({ storySlug: "built-a-bakery-in-college", startupSlug: "some-startup", sourceUrl: "https://example.com/source", sortOrder: 42 }),
   });
   assert.equal(patched.status, 200);
   assert.equal(drop.story_slug, "built-a-bakery-in-college");
   assert.equal(drop.startup_slug, "some-startup");
   assert.equal(drop.source_url, "https://example.com/source");
+  assert.equal(drop.sort_order, 42);
 });

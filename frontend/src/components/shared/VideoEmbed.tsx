@@ -27,20 +27,28 @@ export default function VideoEmbed({
   videoUrl,
   thumbnailUrl,
   title,
+  variant = "landscape",
+  analyticsLabel,
 }: {
   videoUrl?: string | null;
   thumbnailUrl?: string | null;
   title: string;
+  variant?: "landscape" | "portrait";
+  analyticsLabel?: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const embed = videoUrl ? embedUrl(videoUrl) : null;
   const isDirectFile = Boolean(
     videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)
   );
+  const frameClass =
+    variant === "portrait"
+      ? "relative aspect-[9/16] w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black"
+      : "relative aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black";
 
   if (playing && isDirectFile && videoUrl) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black">
+      <div className={frameClass}>
         <video src={videoUrl} title={title} controls autoPlay playsInline className="h-full w-full" />
       </div>
     );
@@ -48,7 +56,7 @@ export default function VideoEmbed({
 
   if (playing && embed) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black">
+      <div className={frameClass}>
         <iframe
           src={embed}
           title={title}
@@ -75,19 +83,19 @@ export default function VideoEmbed({
     </>
   );
 
-  const className =
-    "group relative block aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-tsl-surface text-left";
+  const className = `group block text-left ${frameClass} bg-tsl-surface`;
+  const playLabel = analyticsLabel ?? `Play video: ${title}`;
 
   if (embed || isDirectFile) {
     return (
-      <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} data-analytics-event="video_play" data-analytics-label={`Play video: ${title}`} className={className}>
+      <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} data-analytics-event="video_play" data-analytics-label={playLabel} className={className}>
         {inner}
       </button>
     );
   }
   if (videoUrl) {
     return (
-      <a href={videoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch video: ${title}`} data-analytics-event="video_play" data-analytics-label={`Play video: ${title}`} className={className}>
+      <a href={videoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch video: ${title}`} data-analytics-event="video_play" data-analytics-label={playLabel} className={className}>
         {inner}
       </a>
     );

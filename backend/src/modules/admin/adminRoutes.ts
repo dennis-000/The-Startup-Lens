@@ -44,9 +44,9 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
     deletable: true,
   },
   "founder-drops": {
-    table: "founder_drops", orderBy: "featured DESC, created_at DESC", searchColumns: ["title", "founder_name", "startup_name"],
-    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string" },
-    createFields: { title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string", featured: "boolean", published: "boolean" },
+    table: "founder_drops", orderBy: "featured DESC, sort_order DESC, created_at DESC", searchColumns: ["title", "founder_name", "startup_name"],
+    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string", sort_order: "number" },
+    createFields: { title: "string", slug: "string", quote: "string", founder_name: "string", founder_role: "string", startup_name: "string", avatar_url: "string", video_thumbnail_url: "string", video_url: "string", duration: "string", source_url: "string", story_slug: "string", startup_slug: "string", sort_order: "number", featured: "boolean", published: "boolean" },
     requiredOnCreate: ["title", "slug", "quote", "founder_name", "founder_role", "startup_name"],
     deletable: true,
   },
@@ -84,6 +84,7 @@ const coerce = (field: string, type: FieldType, value: unknown): unknown => {
   if (type === "boolean" && typeof value === "boolean") return value;
   if (type === "string" && typeof value === "string") return value.trim();
   if (type === "number" && typeof value === "number" && Number.isFinite(value)) return value;
+  if (type === "number" && typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
   if (type === "stringArray" && Array.isArray(value) && value.every((v) => typeof v === "string")) return value;
   if (type === "json" && typeof value === "object") return JSON.stringify(value);
   throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: `Field ${field} has the wrong type`, errors: { [field]: ["Wrong type"] } });
@@ -126,6 +127,7 @@ const normalizeAdminBody = (
     storySlug: "story_slug",
     startupSlug: "startup_slug",
     sourceUrl: "source_url",
+    sortOrder: "sort_order",
   };
   const normalized = { ...body };
   for (const [camel, snake] of Object.entries(aliases)) {
@@ -344,7 +346,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
       const defaults: Record<string, Record<string, unknown>> = {
         stories: { category: "founder", reading_time: 4, cover_image_url: "", author: JSON.stringify({ name: "The Startup Lens", role: "Editorial", avatarUrl: "" }) },
         startups: { problem: "", solution: "", category: "AI", stage: "Launched", status: "published", founders: "[]" },
-        "founder-drops": { avatar_url: "", video_thumbnail_url: "", duration: "", story_slug: "", startup_slug: "" },
+        "founder-drops": { avatar_url: "", video_thumbnail_url: "", duration: "", story_slug: "", startup_slug: "", sort_order: 0 },
         events: { time: "", type: "In-Person", category: "Meetup", flyer_url: "", registration_url: "", registration_platform: "" },
       };
       for (const [field, value] of Object.entries(defaults[entity] ?? {})) {

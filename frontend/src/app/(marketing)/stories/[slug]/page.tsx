@@ -9,6 +9,7 @@ import { fetchPublicFounderDrops, fetchPublicStories, fetchPublicStoryBySlug } f
 import VideoEmbed from "@/components/shared/VideoEmbed";
 import Reveal from "@/components/shared/motion/Reveal";
 import ReadingProgress from "@/components/stories/detail/progress/ReadingProgress";
+import { isFounderDropShort, sortFounderDrops } from "@/lib/founderDrops";
 
 interface StoryDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -63,7 +64,12 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
 
   if (!story) notFound();
   const relatedStories = allStories.filter((item) => item.slug !== story.slug).slice(0, 3);
-  const relatedDrops = drops.slice(0, 3);
+  const trailerDrops = sortFounderDrops(
+    drops.filter((drop) => drop.storySlug === story.slug && isFounderDropShort(drop)),
+  ).slice(0, 3);
+  const relatedDrops = sortFounderDrops(drops.filter((drop) => drop.storySlug === story.slug))
+    .concat(sortFounderDrops(drops.filter((drop) => drop.storySlug !== story.slug)))
+    .slice(0, 3);
   const videoUrl = story.videoUrl || (story.youtubeVideoId ? `https://www.youtube.com/watch?v=${story.youtubeVideoId}` : undefined);
   const takeaways = [story.excerpt, ...story.content.split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !x.startsWith("Sources:")).slice(1, 3)];
 
@@ -138,6 +144,43 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
             </header>
           </Reveal>
 
+          {trailerDrops.length ? (
+            <Reveal delay={0.08}>
+              <section aria-label="Watch the trailer first" className="mt-10 rounded-[2rem] border border-white/10 bg-[#0D1A2E] p-6 text-white sm:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">Founder Drops · Shorts</p>
+                <h2 className="mt-2 font-display text-2xl font-semibold">Watch the trailer first</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/65">
+                  Start with a YouTube Short from this conversation, then continue to the full episode and story below.
+                </p>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {trailerDrops.map((drop) => (
+                    <article key={drop.id} className="mx-auto w-full max-w-[280px] overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045]">
+                      <VideoEmbed
+                        videoUrl={drop.videoUrl}
+                        thumbnailUrl={drop.videoThumbnailUrl}
+                        title={drop.title}
+                        variant="portrait"
+                        analyticsLabel={`Story trailer Short play: ${drop.title}`}
+                      />
+                      <div className="p-5">
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">Watch the Short</p>
+                        <h3 className="mt-2 font-semibold leading-snug">{drop.title}</h3>
+                        <p className="mt-2 text-sm text-white/60">{drop.founderName} · {drop.startupName}</p>
+                        <Link
+                          href={`/founder-drops/${drop.slug}`}
+                          data-analytics-label={`Story trailer Founder Drop: ${drop.title}`}
+                          className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-200 hover:underline"
+                        >
+                          Open Founder Drop <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </Reveal>
+          ) : null}
+
           <Reveal delay={0.1}>
             {videoUrl ? (
               <section aria-label="Watch the conversation" className="mt-10">
@@ -153,7 +196,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
                     </a>
                   )}
                 </div>
-                <VideoEmbed videoUrl={videoUrl} thumbnailUrl={story.coverImageUrl} title={story.videoTitle || story.title} />
+                <VideoEmbed videoUrl={videoUrl} thumbnailUrl={story.coverImageUrl} title={story.videoTitle || story.title} analyticsLabel={`Story full video play: ${story.title}`} />
               </section>
             ) : (
               <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#12202F] sm:aspect-[16/8]">

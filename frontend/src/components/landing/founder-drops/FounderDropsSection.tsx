@@ -3,9 +3,10 @@ import { ArrowUpRight, Clapperboard, MessageCircle, Play } from "lucide-react";
 import SafeImage from "@/components/shared/SafeImage";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/socials";
 import type { FounderDrop } from "@/types";
+import { isFounderDropShort, sortFounderDrops } from "@/lib/founderDrops";
 
 export default function FounderDropsSection({ drops }: { drops: FounderDrop[] }) {
-  const featured = drops.slice(0, 3);
+  const featured = sortFounderDrops(drops).slice(0, 3);
   return (
     <section aria-labelledby="founder-drops-heading" className="relative bg-[#0D1A2E] py-20 text-white sm:py-24">
       <div className="mx-auto w-full max-w-container px-6 sm:px-10 lg:px-16 xl:px-20">
@@ -19,14 +20,13 @@ export default function FounderDropsSection({ drops }: { drops: FounderDrop[] })
               Founder Drops — <span className="lens-serif text-sky-200">short founder clips.</span>
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-              Think of a Founder Drop as the powerful 30–90 second moment from a
-              longer conversation: the hard lesson, the turning point, or the line
-              worth replaying. Watch the clip first, then open the full story or
-              episode behind it.
+              Think of a Founder Drop as the Short trailer for a longer conversation:
+              the hard lesson, the turning point, or the line worth replaying.
+              Watch the Short first, then continue to the full story or episode.
             </p>
             <ol className="mt-7 space-y-3 text-sm leading-relaxed text-white/75">
-              <li><strong className="text-white">1. Watch the clip</strong> — one founder lesson in under a few minutes.</li>
-              <li><strong className="text-white">2. Open the full story</strong> — context, startup and source links.</li>
+              <li><strong className="text-white">1. Watch the Short</strong> — the trailer for the conversation.</li>
+              <li><strong className="text-white">2. Continue to full story</strong> — context, startup and episode.</li>
               <li><strong className="text-white">3. Follow or submit</strong> — join the channel or send your own build.</li>
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -53,13 +53,15 @@ export default function FounderDropsSection({ drops }: { drops: FounderDrop[] })
 
           {featured.length ? (
             <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              {featured.map((drop) => (
+              {featured.map((drop) => {
+                const isShort = isFounderDropShort(drop);
+                return (
                 <article key={drop.id} className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.045]">
                   <Link
                     href={`/founder-drops/${drop.slug}`}
                     aria-label={`Watch founder drop: ${drop.title}`}
-                    data-analytics-label={`Homepage Founder Drop: ${drop.title}`}
-                    className="group relative block aspect-[4/3] overflow-hidden bg-[#12202F] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300"
+                    data-analytics-label={`${isShort ? "Homepage Founder Drop Short" : "Homepage Founder Drop"}: ${drop.title}`}
+                    className={`group relative block overflow-hidden bg-[#12202F] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 ${isShort ? "aspect-[9/16] max-h-[460px] w-full" : "aspect-[4/3]"}`}
                   >
                     <SafeImage
                       unoptimized
@@ -79,7 +81,7 @@ export default function FounderDropsSection({ drops }: { drops: FounderDrop[] })
                     ) : null}
                   </Link>
                   <div className="p-5">
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">Short clip</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-sky-300">{isShort ? "YouTube Short trailer" : "Short clip"}</p>
                     <h3 className="mt-2 text-lg font-semibold leading-snug">
                       <Link href={`/founder-drops/${drop.slug}`} data-analytics-label={`Homepage Founder Drop title: ${drop.title}`} className="hover:text-sky-200">
                         {drop.title}
@@ -91,15 +93,16 @@ export default function FounderDropsSection({ drops }: { drops: FounderDrop[] })
                     {drop.storySlug ? (
                       <Link
                         href={`/stories/${drop.storySlug}`}
-                        data-analytics-label={`Homepage Founder Drop full story: ${drop.title}`}
+                        data-analytics-label={`Homepage Founder Drop continue to full story: ${drop.title}`}
                         className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-200 hover:underline"
                       >
-                        Read the full story <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        Continue to full story <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     ) : null}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.045] p-8">

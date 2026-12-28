@@ -91,6 +91,7 @@ export type FounderDrop = {
   videoThumbnailUrl: string;
   videoUrl?: string;
   duration?: string;
+  sortOrder?: number;
   storySlug?: string;
   startupSlug?: string;
   sourceUrl?: string;
