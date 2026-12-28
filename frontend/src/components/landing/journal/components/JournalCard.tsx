@@ -10,7 +10,7 @@ interface JournalCardProps {
 export default function JournalCard({ story }: JournalCardProps) {
   return (
     <Link href={`/stories/${story.slug}`} className="group block">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
         <SafeImage unoptimized
           src={story.coverImageUrl}
           alt=""
@@ -29,7 +29,7 @@ export default function JournalCard({ story }: JournalCardProps) {
         <span>{story.readingTime} min read</span>
       </div>
 
-      <h3 className="mt-2 font-inter text-xl font-semibold leading-snug tracking-[-0.03em] text-tsl-white transition-colors group-hover:text-tsl-blue">
+      <h3 className="mt-2 font-inter text-base font-semibold sm:text-lg leading-snug tracking-[-0.03em] text-tsl-white transition-colors group-hover:text-tsl-blue">
         {story.title}
       </h3>
 

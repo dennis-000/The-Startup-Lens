@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Play } from "lucide-react";
+import { Play, VolumeX } from "lucide-react";
 
-function embedUrl(videoUrl: string): string | null {
+function embedUrl(videoUrl: string, autoplayMuted = false): string | null {
   try {
     const url = new URL(videoUrl);
     if (url.hostname.includes("youtube.com") || url.hostname.includes("youtu.be")) {
       const id =
         url.searchParams.get("v") ||
         url.pathname.split("/").filter(Boolean).pop();
-      return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
+      return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${autoplayMuted ? 1 : 0}&playsinline=1&rel=0` : null;
     }
     if (url.hostname.includes("vimeo.com")) {
       const id = url.pathname.split("/").filter(Boolean).pop();
-      return id ? `https://player.vimeo.com/video/${id}?autoplay=1` : null;
+      return id ? `https://player.vimeo.com/video/${id}?autoplay=1&muted=${autoplayMuted ? 1 : 0}&playsinline=1` : null;
     }
     return null;
   } catch {
@@ -29,15 +29,33 @@ export default function VideoEmbed({
   title,
   variant = "landscape",
   analyticsLabel,
+  autoplayMuted = false,
 }: {
   videoUrl?: string | null;
   thumbnailUrl?: string | null;
   title: string;
   variant?: "landscape" | "portrait";
   analyticsLabel?: string;
+  autoplayMuted?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
-  const embed = videoUrl ? embedUrl(videoUrl) : null;
+  const [autoplayAllowed, setAutoplayAllowed] = useState(false);
+  const firedAutoplay = useRef(false);
+  useEffect(() => {
+    if (!autoplayMuted) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saver = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    if (!reduced && !saver) setAutoplayAllowed(true);
+  }, [autoplayMuted]);
+  const embed = videoUrl ? embedUrl(videoUrl, autoplayMuted && autoplayAllowed) : null;
+  const shouldAutoplay = autoplayMuted && autoplayAllowed && Boolean(embed || (videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)));
+  useEffect(() => {
+    if (!shouldAutoplay || firedAutoplay.current) return;
+    firedAutoplay.current = true;
+    window.dispatchEvent(new CustomEvent("tsl:analytics", {
+      detail: { eventType: "video_play", label: `autoplay_muted: ${analyticsLabel ?? title}` },
+    }));
+  }, [shouldAutoplay, analyticsLabel, title]);
   const isDirectFile = Boolean(
     videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)
   );
@@ -46,16 +64,17 @@ export default function VideoEmbed({
       ? "relative aspect-[9/16] w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black"
       : "relative aspect-video w-full overflow-hidden rounded-[2rem] border border-white/10 bg-black";
 
-  if (playing && isDirectFile && videoUrl) {
+  if ((playing || shouldAutoplay) && isDirectFile && videoUrl) {
     return (
       <div className={frameClass}>
-        <video src={videoUrl} title={title} controls autoPlay playsInline className="h-full w-full" />
+        <video src={videoUrl} title={title} controls autoPlay muted={shouldAutoplay && !playing} playsInline className="h-full w-full" />
       </div>
     );
   }
 
-  if (playing && embed) {
+  if ((playing || shouldAutoplay) && embed) {
     return (
+      <div>
       <div className={frameClass}>
         <iframe
           src={embed}
@@ -64,6 +83,12 @@ export default function VideoEmbed({
           allowFullScreen
           className="h-full w-full"
         />
+      </div>
+      {shouldAutoplay && !playing ? (
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/80" data-analytics-event="video_play" data-analytics-label={`autoplay_muted: ${analyticsLabel ?? title}`}>
+          <VolumeX className="h-4 w-4" aria-hidden="true" /> Playing muted — tap the speaker in the player to unmute.
+        </p>
+      ) : null}
       </div>
     );
   }

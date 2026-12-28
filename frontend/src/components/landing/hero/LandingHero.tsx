@@ -54,19 +54,20 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
             the real destinations are the labelled links below. */}
         <div
           aria-hidden="true"
-          className="lens-hero-sway pointer-events-none absolute left-[3.5%] top-10 z-0 hidden w-[200px] flex-col items-center xl:flex 2xl:w-[220px]"
+          className="lens-hero-sway pointer-events-none absolute right-[1.5%] top-16 z-0 hidden w-[280px] flex-col items-center xl:flex 2xl:w-[320px]"
+          style={{ animationDelay: "-2.5s" }}
         >
-          <span className="h-14 w-px bg-[#12202F]/25" />
+          <span className="h-10 w-px bg-[#12202F]/25" />
           <figure
-            className={`${PHOTO_TILE_CLASS} aspect-[4/5] w-full -rotate-3`}
+            className={`${PHOTO_TILE_CLASS} aspect-[4/5] w-full rotate-2`}
           >
             <Image
               src="/logos/stories-hero.jpg"
               alt=""
               fill
               priority
-              sizes="210px"
-              className="object-cover object-[30%_32%]"
+              sizes="320px"
+              className="object-cover object-center"
             />
             <figcaption className={PHOTO_LABEL_CLASS}>Stories</figcaption>
           </figure>
@@ -74,29 +75,7 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
 
         <div
           aria-hidden="true"
-          className="lens-hero-sway pointer-events-none absolute right-[2%] top-24 z-0 hidden w-[220px] flex-col items-center xl:flex 2xl:w-[245px]"
-          style={{ animationDelay: "-2.5s" }}
-        >
-          <span className="h-10 w-px bg-[#12202F]/25" />
-          <figure
-            className={`${PHOTO_TILE_CLASS} aspect-[4/3] w-full rotate-3`}
-          >
-            <Image
-              src="/two-men-producing-radio-show-at-home.jpg"
-              alt=""
-              fill
-              sizes="235px"
-              className="object-cover object-center"
-            />
-            <figcaption className={PHOTO_LABEL_CLASS}>
-              Founder Drops
-            </figcaption>
-          </figure>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="lens-hero-sway pointer-events-none absolute bottom-32 left-[4.5%] z-0 hidden w-[235px] xl:block 2xl:w-[260px]"
+          className="lens-hero-sway pointer-events-none absolute bottom-28 left-[2%] z-0 hidden w-[280px] xl:block 2xl:w-[320px]"
           style={{ animationDelay: "-5s" }}
         >
           <figure
@@ -106,7 +85,7 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
               src="/logos/pexels-kingjulas-10353711 (1).jpg"
               alt=""
               fill
-              sizes="250px"
+              sizes="320px"
               className="object-cover object-[50%_68%]"
             />
             <figcaption className={PHOTO_LABEL_CLASS}>Builders</figcaption>
@@ -187,11 +166,11 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
               never overlaps the headline or clips at the panel edge. */}
           <div
             aria-hidden="true"
-            className="lens-rise mt-9 grid w-full max-w-xl grid-cols-3 items-start gap-2.5 sm:gap-4 xl:hidden"
+            className="lens-rise mt-9 grid w-full max-w-xl grid-cols-5 items-start gap-2.5 sm:gap-4 xl:hidden"
             style={{ animationDelay: "360ms" }}
           >
             <figure
-              className={`${PHOTO_TILE_CLASS} aspect-[3/4] -rotate-2 border-[3px]`}
+              className={`${PHOTO_TILE_CLASS} col-span-3 aspect-[4/3] -rotate-2 border-[3px]`}
             >
               <Image
                 src="/logos/stories-hero.jpg"
@@ -206,21 +185,7 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
               </figcaption>
             </figure>
             <figure
-              className={`${PHOTO_TILE_CLASS} mt-5 aspect-[3/4] rotate-2 border-[3px]`}
-            >
-              <Image
-                src="/two-men-producing-radio-show-at-home.jpg"
-                alt=""
-                fill
-                sizes="(max-width: 640px) 31vw, 180px"
-                className="object-cover object-center"
-              />
-              <figcaption className={`${PHOTO_LABEL_CLASS} bottom-2 left-2 px-2 text-[10px] sm:text-[11px]`}>
-                Founder Drops
-              </figcaption>
-            </figure>
-            <figure
-              className={`${PHOTO_TILE_CLASS} aspect-[3/4] -rotate-1 border-[3px]`}
+              className={`${PHOTO_TILE_CLASS} col-span-2 mt-6 aspect-[3/4] rotate-2 border-[3px]`}
             >
               <Image
                 src="/logos/pexels-kingjulas-10353711 (1).jpg"

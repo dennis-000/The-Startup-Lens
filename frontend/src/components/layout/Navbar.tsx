@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { name: "Builders", href: "/builders" },
   { name: "Startups", href: "/startups" },
   { name: "Services", href: "/discover" },
+  { name: "Portfolio", href: "/portfolio" },
   { name: "Events", href: "/events" },
 ];
 

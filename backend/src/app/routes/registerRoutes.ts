@@ -16,6 +16,7 @@ import { createNewsletterRoutes } from "../../modules/newsletter/routes.js";
 import { createNewsletterAdminRoutes } from "../../modules/newsletter/adminRoutes.js";
 import type { NewsletterDeps } from "../../modules/newsletter/service.js";
 import { createMediaRoutes } from "../../modules/media/mediaRoutes.js";
+import { createPortfolioRoutes } from "../../modules/portfolio/portfolioRoutes.js";
 import { createAdminRoutes } from "../../modules/admin/adminRoutes.js";
 import { createSiteContentRoutes } from "../../modules/site-content/siteContentRoutes.js";
 import { createAnalyticsAdminRoutes, createAnalyticsRoutes } from "../../modules/analytics/analytics.js";
@@ -37,6 +38,7 @@ export const registerRoutes = (app: Express, deps: RouteDeps): void => {
   app.use("/api/stories", createStoriesRoutes(deps.pool));
   app.use("/api/founder-drops", createFounderDropsRoutes(deps.pool));
   app.use("/api/events", createEventsRoutes(deps.pool));
+  app.use("/api/portfolio", createPortfolioRoutes(deps.pool));
   app.use("/api/submissions", createSubmissionsRoutes(deps.pool));
   app.use("/api/story-submissions", createStorySubmissionsRoutes(deps.pool));
   app.use("/api/contact", createContactRoutes(deps.pool));

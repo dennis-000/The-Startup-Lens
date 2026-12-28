@@ -57,6 +57,13 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
     requiredOnCreate: ["title", "date", "location", "country", "description"],
     deletable: true,
   },
+  portfolio: {
+    table: "portfolio_items", orderBy: "featured DESC, sort_order DESC, created_at DESC", searchColumns: ["title", "slug", "category", "client_name"],
+    patchFields: { featured: "boolean", published: "boolean", title: "string", slug: "string", category: "string", summary: "string", description: "string", client_name: "string", location: "string", image_url: "string", video_url: "string", story_slug: "string", delivered_items: "stringArray", sort_order: "number" },
+    createFields: { title: "string", slug: "string", category: "string", summary: "string", description: "string", client_name: "string", location: "string", image_url: "string", video_url: "string", story_slug: "string", delivered_items: "stringArray", sort_order: "number", featured: "boolean", published: "boolean" },
+    requiredOnCreate: ["title", "slug"],
+    deletable: true,
+  },
   submissions: {
     table: "submissions", orderBy: "created_at DESC", searchColumns: ["title", "submitter_name", "contact_email"],
     patchFields: { status: "string" }, deletable: true,
@@ -85,8 +92,9 @@ const coerce = (field: string, type: FieldType, value: unknown): unknown => {
   if (type === "string" && typeof value === "string") return value.trim();
   if (type === "number" && typeof value === "number" && Number.isFinite(value)) return value;
   if (type === "number" && typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
-  if (type === "stringArray" && Array.isArray(value) && value.every((v) => typeof v === "string")) return value;
+  if (type === "stringArray" && Array.isArray(value) && value.every((v) => typeof v === "string")) return field === "delivered_items" ? JSON.stringify(value) : value;
   if (type === "json" && typeof value === "object") return JSON.stringify(value);
+  if (field === "delivered_items" && typeof value === "string") return JSON.stringify(value.split(/\r?\n|,/).map((v) => v.trim()).filter(Boolean));
   throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: `Field ${field} has the wrong type`, errors: { [field]: ["Wrong type"] } });
 };
 
@@ -158,6 +166,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
           (SELECT COUNT(*) FROM stories WHERE published) AS published_stories,
           (SELECT COUNT(*) FROM founder_drops) AS founder_drops,
           (SELECT COUNT(*) FROM events) AS events,
+          (SELECT COUNT(*) FROM portfolio_items) AS portfolio_items,
           (SELECT COUNT(*) FROM submissions) AS submissions,
           (SELECT COUNT(*) FROM submissions WHERE status = 'pending') AS pending_submissions,
           (SELECT COUNT(*) FROM story_submissions WHERE status = 'pending') AS pending_story_submissions,
@@ -348,6 +357,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
         startups: { problem: "", solution: "", category: "AI", stage: "Launched", status: "published", founders: "[]" },
         "founder-drops": { avatar_url: "", video_thumbnail_url: "", duration: "", story_slug: "", startup_slug: "", sort_order: 0 },
         events: { time: "", type: "In-Person", category: "Meetup", flyer_url: "", registration_url: "", registration_platform: "" },
+        portfolio: { category: "Documentary", summary: "", description: "", client_name: "", location: "", image_url: "", video_url: "", story_slug: "", delivered_items: "[]", sort_order: 0, featured: false, published: true },
       };
       for (const [field, value] of Object.entries(defaults[entity] ?? {})) {
         if (!columns.includes(field)) { columns.push(field); values.push(value); }
@@ -381,7 +391,7 @@ export const createAdminRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
       const [columns, values] = pickFields(normalizeAdminBody(entity, parseJsonObject(req.body)), config.patchFields);
       if (columns.length === 0) throw new AppError({ statusCode: 400, code: "VALIDATION_ERROR", message: "No editable fields supplied" });
       const assignments = columns.map((column, i) => `${column} = $${i + 2}`).join(", ");
-      const touch = ["builders", "startups", "stories"].includes(entity) ? ", updated_at = now()" : "";
+      const touch = ["builders", "startups", "stories", "portfolio"].includes(entity) ? ", updated_at = now()" : "";
       const result = await pool.query(
         `UPDATE ${config.table} SET ${assignments}${touch} WHERE id = $1 RETURNING *`,
         [id, ...values],

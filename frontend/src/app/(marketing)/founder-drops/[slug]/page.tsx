@@ -168,6 +168,7 @@ export default async function FounderDropDetailPage({ params }: FounderDropPageP
 
         <div className={isShort ? "mx-auto w-full max-w-sm" : undefined}>
           <VideoEmbed
+            autoplayMuted
             videoUrl={drop.videoUrl}
             thumbnailUrl={drop.videoThumbnailUrl}
             title={drop.title}

@@ -30,7 +30,7 @@ export default function StoryFeed({ stories }: StoryFeedProps) {
   }, [stories, activeCategory]);
 
   return (
-    <section className="relative pb-24 sm:pb-32">
+    <section className="relative pb-16 sm:pb-20">
       <div className="mx-auto w-full max-w-container px-6 sm:px-10 lg:px-16 xl:px-20">
         <div className="border-b border-tsl-dark-grey/60 pb-8">
           <nav
@@ -102,31 +102,13 @@ export default function StoryFeed({ stories }: StoryFeedProps) {
               </p>
             </div>
           ) : activeCategory === "all" ? (
-            <div className="space-y-8 sm:space-y-10">
-              {filteredStories.length === 1 && (
-                <StoryCard story={filteredStories[0]} variant="wide" priority />
-              )}
-              {filteredStories.length >= 2 && (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 sm:gap-8">
-                  <StoryCard story={filteredStories[0]} priority />
-                  <StoryCard story={filteredStories[1]} />
-                </div>
-              )}
-
-              {filteredStories.length >= 3 && (
-                <StoryCard story={filteredStories[2]} variant="wide" />
-              )}
-
-              {filteredStories.length > 3 && (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 sm:gap-8">
-                  {filteredStories.slice(3).map((story) => (
-                    <StoryCard key={story.id} story={story} />
-                  ))}
-                </div>
-              )}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredStories.map((story, index) => (
+                <StoryCard key={story.id} story={story} priority={index < 2} />
+              ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 sm:gap-8">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredStories.map((story) => (
                 <StoryCard key={story.id} story={story} />
               ))}

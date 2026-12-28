@@ -5,6 +5,7 @@ import type {
   JourneyEntry,
   Startup,
   Story,
+  PortfolioItem,
 } from "@/types";
 import type { EventItem } from "@/components/events/EventsDirectory";
 
@@ -106,4 +107,9 @@ export async function fetchPublicEvents(): Promise<EventItem[]> {
 export async function fetchPublicSiteContent(): Promise<Record<string, Record<string, unknown>>> {
   const data = await serverGet<{ content: Record<string, Record<string, unknown>> }>("/site-content");
   return data?.content ?? {};
+}
+
+export async function fetchPublicPortfolio(): Promise<PortfolioItem[]> {
+  const data = await serverGet<{ items: PortfolioItem[] }>("/portfolio?limit=50");
+  return data?.items ?? [];
 }

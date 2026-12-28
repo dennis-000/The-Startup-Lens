@@ -24,6 +24,7 @@ export type Event = {
   category: EventCategory;
   description: string;
   flyerUrl: string;
+  sourceUrl?: string;
   registrationUrl: string;
   registrationPlatform: string;
   featured: boolean;

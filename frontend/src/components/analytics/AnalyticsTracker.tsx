@@ -100,8 +100,16 @@ export default function AnalyticsTracker() {
         (/subscribe/i.test(label) && Boolean(element.closest('form[aria-label="Newsletter signup"]')));
       sendEvent(isVideo ? "video_play" : isNewsletter ? "newsletter_subscribe_click" : "click", label, target);
     };
+    const onCustom = (event: Event) => {
+      const detail = (event as CustomEvent<{ eventType?: EventType; label?: string }>).detail;
+      if (detail?.eventType) sendEvent(detail.eventType, detail.label ?? "");
+    };
     document.addEventListener("click", onClick, { capture: true });
-    return () => document.removeEventListener("click", onClick, { capture: true });
+    window.addEventListener("tsl:analytics", onCustom);
+    return () => {
+      document.removeEventListener("click", onClick, { capture: true });
+      window.removeEventListener("tsl:analytics", onCustom);
+    };
   }, []);
 
   return null;
