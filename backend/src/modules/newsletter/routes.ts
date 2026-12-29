@@ -135,8 +135,9 @@ export const createNewsletterRoutes = (deps: NewsletterDeps): Router => {
   router.get("/unsubscribe/:token", unsubscribeHandler);
   router.post("/unsubscribe/:token", unsubscribeHandler);
 
-  // Weekly digest automation, called by Render Cron (see
-  // docs/newsletter-automation.md). Idempotent per ISO week.
+  // Weekly digest automation, called by the Muse weekly schedule
+  // (x-newsletter-cron-secret) or Render Cron (x-cron-secret); see
+  // docs/newsletter-automation.md. Idempotent per ISO week.
   router.post(
     "/automation/weekly-digest",
     wrap(async (req, res) => {
@@ -147,7 +148,9 @@ export const createNewsletterRoutes = (deps: NewsletterDeps): Router => {
           message: "NEWSLETTER_CRON_SECRET is not configured",
         });
       }
-      if (!secretsMatch(req.header("x-cron-secret"), deps.config.cronSecret)) {
+      const presentedSecret =
+        req.header("x-newsletter-cron-secret") ?? req.header("x-cron-secret");
+      if (!secretsMatch(presentedSecret, deps.config.cronSecret)) {
         throw new AppError({
           statusCode: 401,
           code: "CRON_UNAUTHORIZED",
