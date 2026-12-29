@@ -114,10 +114,19 @@ export default function GoogleSignInButton({
   const [scriptFailed, setScriptFailed] = useState(false);
   const [scriptAttempt, setScriptAttempt] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     callbacksRef.current = { onAuthenticated, onError, onLoadingChange };
   }, [onAuthenticated, onError, onLoadingChange]);
+
+  // If Google's script never arrives (slow network / blocked), fail visibly
+  // with a retry instead of an eternal "Loading Google…".
+  useEffect(() => {
+    if (scriptReady || scriptFailed || disabled || !clientId) return;
+    const t = setTimeout(() => setScriptFailed(true), 15000);
+    return () => clearTimeout(t);
+  }, [scriptReady, scriptFailed, disabled, clientId, scriptAttempt]);
 
   const setAuthLoading = useCallback((nextLoading: boolean) => {
     setLoading(nextLoading);
@@ -136,6 +145,7 @@ export default function GoogleSignInButton({
       }
 
       authenticatingRef.current = true;
+      setWaiting(false);
       setAuthLoading(true);
 
       try {
@@ -222,6 +232,19 @@ export default function GoogleSignInButton({
         <div
           ref={buttonRef}
           aria-label={label}
+          onClick={() => {
+            // GIS gives no callback when the popup is closed. If focus
+            // returns and no credential arrives shortly after, reset.
+            setWaiting(true);
+            const onFocus = () => {
+              setTimeout(() => {
+                if (!authenticatingRef.current) setWaiting(false);
+              }, 1200);
+              window.removeEventListener("focus", onFocus);
+            };
+            window.addEventListener("focus", onFocus);
+            setTimeout(() => { setWaiting(false); window.removeEventListener("focus", onFocus); }, 120000);
+          }}
           className={loading ? "pointer-events-none opacity-60" : undefined}
         />
         {!scriptReady && !loading && (
@@ -230,13 +253,13 @@ export default function GoogleSignInButton({
             Loading Google…
           </span>
         )}
-        {loading && (
+        {(loading || waiting) && (
           <span
             role="status"
             className="pointer-events-none absolute inline-flex items-center gap-2 rounded-full bg-tsl-surface px-3 py-1 font-sans text-xs text-tsl-white"
           >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Connecting Google…
+            {waiting && !loading ? "Waiting for Google…" : "Connecting Google…"}
           </span>
         )}
       </div>

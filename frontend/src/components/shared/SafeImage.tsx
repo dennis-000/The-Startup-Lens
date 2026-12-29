@@ -28,5 +28,28 @@ export default function SafeImage({ src, alt, fallbackLabel, fallbackClassName, 
       </span>
     );
   }
-  return <Image {...props} src={url} alt={alt} fill={fill} className={className} />;
+  const { unoptimized: _ignoredUnoptimized, sizes, quality, loading, priority, ...rest } = props;
+  void _ignoredUnoptimized;
+  const isSvgOrData = url.startsWith("data:") || url.startsWith("blob:") || /\.svg(\?|#|$)/i.test(url);
+  let remoteAllowed = url.startsWith("/");
+  if (!remoteAllowed) {
+    try {
+      const host = new URL(url).hostname;
+      remoteAllowed = ["images.unsplash.com", "plus.unsplash.com", "firebasestorage.googleapis.com", "i.ytimg.com", "lh3.googleusercontent.com"].includes(host) || host.endsWith(".onrender.com");
+    } catch { remoteAllowed = false; }
+  }
+  return (
+    <Image
+      {...rest}
+      src={url}
+      alt={alt}
+      fill={fill}
+      className={className}
+      unoptimized={isSvgOrData || !remoteAllowed ? true : false}
+      sizes={sizes ?? (fill ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px" : undefined)}
+      quality={quality ?? 70}
+      priority={priority}
+      loading={priority ? undefined : loading ?? "lazy"}
+    />
+  );
 }

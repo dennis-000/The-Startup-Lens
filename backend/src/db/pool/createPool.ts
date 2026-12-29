@@ -12,6 +12,12 @@ export const createPool = (env: AppEnv): pg.Pool => {
 
   return new Pool({
     connectionString: env.databaseUrl,
+    max: 10,
+    connectionTimeoutMillis: 10000,
+    query_timeout: 15000,
+    statement_timeout: 15000,
+    idleTimeoutMillis: 30000,
+    keepAlive: true,
     ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
   });
 };
