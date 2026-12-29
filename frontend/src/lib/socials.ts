@@ -5,6 +5,7 @@ export interface SocialContent {
   tslYoutube: string;
   tslX: string;
   tslWhatsapp: string;
+  tslLinkedin: string;
   dennisInstagram: string;
   dennisLinkedin: string;
   dennisGithub: string;
@@ -21,6 +22,7 @@ export const SOCIAL_DEFAULTS: SocialContent = {
   tslYoutube: "https://www.youtube.com/@thestartuplens2",
   tslX: "https://x.com/TheStartupLens",
   tslWhatsapp: WHATSAPP_CHANNEL_URL,
+  tslLinkedin: "https://www.linkedin.com/company/the-startup-lens/",
   dennisInstagram: "https://www.instagram.com/dennis.asiedu1",
   dennisLinkedin: "https://www.linkedin.com/in/dennis-asiedu",
   dennisGithub: "https://github.com/dennis-000",
@@ -35,6 +37,7 @@ export const TSL_SAME_AS = [
   SOCIAL_DEFAULTS.tslYoutube,
   SOCIAL_DEFAULTS.tslX,
   SOCIAL_DEFAULTS.tslWhatsapp,
+  SOCIAL_DEFAULTS.tslLinkedin,
 ];
 
 export const DENNIS_SAME_AS = [

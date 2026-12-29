@@ -102,7 +102,7 @@ export const SITE_CONTENT_SECTIONS: { key: string; label: string; fields: string
   { key: "contact.page", label: "Contact · Page", fields: ["eyebrow", "headlineLead", "headlineHighlight", "description"] , preview: "/contact" },
   { key: "global.footer", label: "Footer", fields: ["headlineLead", "headlineHighlight", "subcopy", "blurb", "badge"] , preview: "/" },
   { key: "global.nav", label: "Navigation", fields: ["ctaLabel", "ctaHref"] , preview: "/" },
-  { key: "global.socials", label: "Social links", fields: ["tslInstagram", "tslTiktok", "tslYoutube", "tslX", "tslWhatsapp", "dennisInstagram", "dennisLinkedin", "dennisGithub", "dennisX", "dennisFacebook"] , preview: "/contact" },
+  { key: "global.socials", label: "Social links", fields: ["tslInstagram", "tslTiktok", "tslYoutube", "tslX", "tslWhatsapp", "tslLinkedin", "dennisInstagram", "dennisLinkedin", "dennisGithub", "dennisX", "dennisFacebook"] , preview: "/contact" },
 ];
 
 export interface SectionContent {

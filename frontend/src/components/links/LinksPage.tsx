@@ -123,6 +123,13 @@ const TSL_LINKS: LinkItem[] = [
     tint: "bg-blue-400/15 text-blue-300",
   },
   {
+    label: "LinkedIn — The Startup Lens",
+    detail: "Company page — follow our work",
+    href: "https://www.linkedin.com/company/the-startup-lens/",
+    icon: Linkedin,
+    tint: "bg-sky-400/15 text-sky-300",
+  },
+  {
     label: "X",
     detail: "@TheStartupLens",
     href: "https://x.com/TheStartupLens",
