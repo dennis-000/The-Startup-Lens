@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],
     imageSizes: [64, 96, 128, 256, 384],
     minimumCacheTTL: 86400,
+    qualities: [70, 75],
     remotePatterns: [
       {
         protocol: "https",
