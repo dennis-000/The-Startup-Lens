@@ -12,6 +12,7 @@ const TSL = [
   ["tslYoutube", "The Startup Lens on YouTube", Youtube],
   ["tslX", "The Startup Lens on X", Twitter],
   ["tslWhatsapp", "The Startup Lens WhatsApp Channel", MessageCircle],
+  ["tslLinkedin", "The Startup Lens on LinkedIn", Linkedin],
 ] as const;
 
 const DENNIS = [
