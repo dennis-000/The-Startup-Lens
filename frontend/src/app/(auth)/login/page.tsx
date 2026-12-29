@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import AuthSplitLayout from "@/components/auth/AuthSplitLayout";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, warmBackend } from "@/lib/api/client";
 import {
   getCurrentUserApi,
   loginWithEmailApi,
@@ -40,6 +40,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
   const resetSent = false;
 
   // A signed-in builder should never land on the login form again; send them
@@ -58,8 +59,16 @@ export default function LoginPage() {
     };
   }, [router]);
 
+  useEffect(() => { void warmBackend(); }, []);
+  useEffect(() => {
+    if (!loading && !googleLoading) { setSlow(false); return; }
+    const t = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(t);
+  }, [loading, googleLoading]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || googleLoading) return;
     setError(null);
     setLoading(true);
 
@@ -108,6 +117,12 @@ export default function LoginPage() {
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
             <span>{error}</span>
           </div>
+        )}
+
+        {slow && (loading || googleLoading) && (
+          <p role="status" className="rounded-xl border border-sky-400/30 bg-sky-500/10 p-3.5 text-xs text-sky-200 font-sans">
+            Waking the secure server… the first try can take up to a minute. Please keep this page open.
+          </p>
         )}
 
         {resetSent && (
@@ -191,7 +206,7 @@ export default function LoginPage() {
             {loading ? (
               <span className="relative z-10 flex items-center justify-center space-x-2">
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Signing in...</span>
+                <span>{slow ? "Waking secure server…" : "Signing in…"}</span>
               </span>
             ) : (
               <span className="relative z-10 flex items-center justify-center space-x-2">

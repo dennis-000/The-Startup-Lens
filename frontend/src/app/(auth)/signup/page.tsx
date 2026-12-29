@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import AuthSplitLayout from "@/components/auth/AuthSplitLayout";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, warmBackend } from "@/lib/api/client";
 import {
   getCurrentUserApi,
   notifyAuthStateChanged,
@@ -36,6 +36,7 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
 
   // Signed-in users cannot create a second account, so send them straight to
   // the dashboard workspace instead of showing the signup form.
@@ -53,8 +54,16 @@ export default function SignUpPage() {
     };
   }, [router]);
 
+  useEffect(() => { void warmBackend(); }, []);
+  useEffect(() => {
+    if (!loading && !googleLoading) { setSlow(false); return; }
+    const t = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(t);
+  }, [loading, googleLoading]);
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || googleLoading) return;
     setError(null);
 
     if (!agreed) {
@@ -111,6 +120,12 @@ export default function SignUpPage() {
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
             <span>{error}</span>
           </div>
+        )}
+
+        {slow && (loading || googleLoading) && (
+          <p role="status" className="rounded-xl border border-sky-400/30 bg-sky-500/10 p-3.5 text-xs text-sky-200 font-sans">
+            Waking the secure server… the first try can take up to a minute. Please keep this page open.
+          </p>
         )}
 
         <form onSubmit={handleSignup} className="space-y-3.5">
@@ -236,7 +251,7 @@ export default function SignUpPage() {
             {loading ? (
               <span className="relative z-10 flex items-center justify-center space-x-2">
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Creating profile...</span>
+                <span>{slow ? "Waking secure server…" : "Creating profile…"}</span>
               </span>
             ) : (
               <span className="relative z-10 flex items-center justify-center space-x-2">

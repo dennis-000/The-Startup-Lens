@@ -39,6 +39,17 @@ export default function VideoEmbed({
   autoplayMuted?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setVisible(true); io.disconnect(); }
+    }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [autoplayAllowed, setAutoplayAllowed] = useState(false);
   const firedAutoplay = useRef(false);
   useEffect(() => {
@@ -48,7 +59,7 @@ export default function VideoEmbed({
     if (!reduced && !saver) setAutoplayAllowed(true);
   }, [autoplayMuted]);
   const embed = videoUrl ? embedUrl(videoUrl, autoplayMuted && autoplayAllowed) : null;
-  const shouldAutoplay = autoplayMuted && autoplayAllowed && Boolean(embed || (videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)));
+  const shouldAutoplay = visible && autoplayMuted && autoplayAllowed && Boolean(embed || (videoUrl && /\.(mp4|webm|mov)(\?|#|$)/i.test(videoUrl)));
   useEffect(() => {
     if (!shouldAutoplay || firedAutoplay.current) return;
     firedAutoplay.current = true;
@@ -66,7 +77,7 @@ export default function VideoEmbed({
 
   if ((playing || shouldAutoplay) && isDirectFile && videoUrl) {
     return (
-      <div className={frameClass}>
+      <div ref={frameRef} className={frameClass}>
         <video src={videoUrl} title={title} controls autoPlay muted={shouldAutoplay && !playing} playsInline className="h-full w-full" />
       </div>
     );
@@ -75,7 +86,7 @@ export default function VideoEmbed({
   if ((playing || shouldAutoplay) && embed) {
     return (
       <div>
-      <div className={frameClass}>
+      <div ref={frameRef} className={frameClass}>
         <iframe
           src={embed}
           title={title}
@@ -93,10 +104,13 @@ export default function VideoEmbed({
     );
   }
 
+  if (autoplayMuted && !visible && !playing) {
+    return <div ref={frameRef} className={frameClass} aria-label={title} />;
+  }
   const inner = (
     <>
       {thumbnailUrl?.trim() ? (
-        <Image unoptimized src={thumbnailUrl.trim()} alt={title} fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 960px" />
+        <Image src={thumbnailUrl.trim()} alt={title} fill className="object-cover" loading="lazy" quality={70} sizes="(max-width: 1024px) 100vw, 960px" />
       ) : (
         <div className="absolute inset-0 bg-[#12202F]" />
       )}

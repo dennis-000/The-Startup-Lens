@@ -1,4 +1,6 @@
-import { apiFetch } from "./client";
+import { apiFetch, ApiError } from "./client";
+
+const AUTH_TIMEOUT_MS = 30000;
 
 export interface PublicUser {
   id: string;
@@ -14,11 +16,22 @@ export async function signupWithEmailApi(input: {
   password: string;
   displayName: string;
 }): Promise<PublicUser> {
-  const data = await apiFetch<{ user: PublicUser }>("/auth/signup", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-  return data.user;
+  try {
+    const data = await apiFetch<{ user: PublicUser }>("/auth/signup", {
+      method: "POST", body: JSON.stringify(input),
+      timeoutMs: AUTH_TIMEOUT_MS, retries: 1,
+    });
+    return data.user;
+  } catch (error) {
+    // A retry after a cold-start timeout can find the account the first
+    // attempt actually created. Verify ownership with the same password
+    // instead of stranding the user on "email already exists".
+    if (error instanceof ApiError && error.code === "EMAIL_ALREADY_IN_USE") {
+      try { return await loginWithEmailApi({ email: input.email, password: input.password }); }
+      catch { throw error; }
+    }
+    throw error;
+  }
 }
 
 export async function loginWithEmailApi(input: {
@@ -26,16 +39,16 @@ export async function loginWithEmailApi(input: {
   password: string;
 }): Promise<PublicUser> {
   const data = await apiFetch<{ user: PublicUser }>("/auth/login", {
-    method: "POST",
-    body: JSON.stringify(input),
+    method: "POST", body: JSON.stringify(input),
+    timeoutMs: AUTH_TIMEOUT_MS, retries: 1,
   });
   return data.user;
 }
 
 export async function loginWithGoogleApi(idToken: string): Promise<PublicUser> {
   const data = await apiFetch<{ user: PublicUser }>("/auth/google", {
-    method: "POST",
-    body: JSON.stringify({ idToken }),
+    method: "POST", body: JSON.stringify({ idToken }),
+    timeoutMs: AUTH_TIMEOUT_MS, retries: 1,
   });
   return data.user;
 }
@@ -43,7 +56,7 @@ export async function loginWithGoogleApi(idToken: string): Promise<PublicUser> {
 export async function getCurrentUserApi(): Promise<PublicUser | null> {
   try {
     const data = await apiFetch<{ user: PublicUser }>("/auth/me", {
-      method: "GET",
+      method: "GET", timeoutMs: 8000,
     });
     return data.user;
   } catch {
