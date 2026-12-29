@@ -629,6 +629,9 @@ test("weekly digest automation is secret-guarded and idempotent per ISO week", a
   const wrongSecret = await post("/api/newsletter/automation/weekly-digest", {},
     { "x-cron-secret": "wrong" });
   assert.equal(wrongSecret.status, 401);
+  const wrongAliasSecret = await post("/api/newsletter/automation/weekly-digest", {},
+    { "x-newsletter-cron-secret": "wrong" });
+  assert.equal(wrongAliasSecret.status, 401);
 
   const mailBefore = sentMail.length;
   const first = await post("/api/newsletter/automation/weekly-digest", {},
@@ -646,8 +649,10 @@ test("weekly digest automation is secret-guarded and idempotent per ISO week", a
     (d) => d.campaign_id === firstBody.data.campaign.id,
   ).length;
 
+  // The Muse weekly schedule sends x-newsletter-cron-secret; it must
+  // authenticate the same secret and hit the same duplicate protection.
   const second = await post("/api/newsletter/automation/weekly-digest", {},
-    { "x-cron-secret": "test-cron-secret" });
+    { "x-newsletter-cron-secret": "test-cron-secret" });
   const secondBody = await second.json() as {
     data: { created: boolean; duplicate: boolean; campaign: { id: string } };
   };
