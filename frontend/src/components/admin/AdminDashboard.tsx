@@ -528,6 +528,7 @@ export default function AdminDashboard() {
                       {row.role && entity === "users" ? ` · ${String(row.role)}` : ""}
                       {row.created_at ? ` · ${new Date(String(row.created_at)).toLocaleDateString()}` : ""}
                     </p>
+                    {typeof row.subject === "string" && row.subject ? <p className="mt-2 text-sm font-semibold text-white/85">Subject: {row.subject}</p> : null}
                     {typeof row.message === "string" ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/70">{row.message}</p> : null}
                     {typeof row.description === "string" && entity === "submissions" ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/70">{row.description}</p> : null}
                     {entity === "story-submissions" ? (

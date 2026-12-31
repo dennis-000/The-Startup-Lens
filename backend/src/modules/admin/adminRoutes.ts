@@ -69,7 +69,7 @@ export const ADMIN_ENTITIES: Record<string, EntityConfig> = {
     patchFields: { status: "string" }, deletable: true,
   },
   contact: {
-    table: "contact_messages", orderBy: "created_at DESC", searchColumns: ["name", "email", "message"],
+    table: "contact_messages", orderBy: "created_at DESC", searchColumns: ["name", "email", "subject", "message"],
     patchFields: {}, deletable: true,
   },
   newsletter: {

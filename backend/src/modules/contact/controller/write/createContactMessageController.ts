@@ -3,7 +3,7 @@ import type pg from "pg";
 import { successEnvelope } from "../../../../http/response/envelope.js";
 import { readEmail } from "../../../../http/validation/email/readEmail.js";
 import { parseJsonObject } from "../../../../http/validation/parseJsonBody.js";
-import { readRequiredString } from "../../../../http/validation/readFields.js";
+import { readOptionalString, readRequiredString } from "../../../../http/validation/readFields.js";
 import { createContactMessage } from "../../service/write/createContactMessage.js";
 
 export const createContactMessageController = (pool: pg.Pool) => {
@@ -13,6 +13,7 @@ export const createContactMessageController = (pool: pg.Pool) => {
       const message = await createContactMessage(pool, {
         name: readRequiredString(body, "name"),
         email: readEmail(body),
+        subject: readOptionalString(body, "subject")?.slice(0, 200),
         message: readRequiredString(body, "message"),
       });
 

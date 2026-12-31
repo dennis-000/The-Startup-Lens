@@ -26,6 +26,16 @@ export const errorHandler = (
     return;
   }
 
+  const bodyError = error as { type?: string; status?: number; statusCode?: number };
+  if (error instanceof SyntaxError && (bodyError.status === 400 || bodyError.statusCode === 400 || "body" in error)) {
+    res.status(400).json(errorEnvelope({ httpStatus: 400, message: "Malformed JSON in request body", code: "INVALID_JSON", requestId }));
+    return;
+  }
+  if (bodyError.type === "entity.too.large") {
+    res.status(413).json(errorEnvelope({ httpStatus: 413, message: "Request body too large", code: "PAYLOAD_TOO_LARGE", requestId }));
+    return;
+  }
+
   if (isInvalidTextRepresentation(error)) {
     res.status(400).json(
       errorEnvelope({

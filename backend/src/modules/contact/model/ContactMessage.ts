@@ -4,6 +4,7 @@ export type ContactMessage = {
   id: Uuid;
   name: string;
   email: string;
+  subject: string | null;
   message: string;
   createdAt: IsoDateTimeString;
 };
