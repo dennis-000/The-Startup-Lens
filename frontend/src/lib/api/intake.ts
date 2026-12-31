@@ -6,6 +6,7 @@ export type { NewsletterSource, NewsletterSubscribeInput, NewsletterSubscribeRes
 export async function submitContactApi(input: {
   name: string;
   email: string;
+  subject?: string;
   message: string;
 }): Promise<void> {
   await apiFetch("/contact", {

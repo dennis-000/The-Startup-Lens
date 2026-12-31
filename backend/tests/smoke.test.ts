@@ -219,3 +219,16 @@ test("CORS reflects only allowlisted browser origins", async () => {
   });
   assert.equal(blocked.headers.get("access-control-allow-origin"), null);
 });
+
+test("malformed JSON returns 400 and security headers are set", async () => {
+  const response = await fetch(`${baseUrl}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{not-json",
+  });
+  const body = (await response.json()) as Record<string, unknown>;
+  assert.equal(response.status, 400);
+  assert.equal(body.code, "INVALID_JSON");
+  assert.match(response.headers.get("strict-transport-security") ?? "", /max-age=31536000/);
+  assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/);
+});

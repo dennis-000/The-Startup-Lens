@@ -39,6 +39,7 @@ export default function ContactPage() {
       await submitContactApi({
         name: name.trim(),
         email: email.trim(),
+        subject: enquiryType,
         message: [`Enquiry: ${enquiryType}`, eventDate ? `Date: ${eventDate}` : "", location ? `Location: ${location}` : "", budget ? `Budget: ${budget}` : "", "", message.trim()].filter(Boolean).join("\n"),
       });
       setSubmitted(true);
