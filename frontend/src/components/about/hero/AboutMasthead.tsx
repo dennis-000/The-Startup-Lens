@@ -8,7 +8,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Compass, UserPlus } from "lucide-react";
 
-const HERO_IMAGE = "/two-men-producing-radio-show-at-home.jpg"; // documentary/podcast production, matches what we do; replace with own shoot photo in admin era
+// Real photo: Dennis interviewing a founder for The Startup Lens.
+const HERO_IMAGE = "/images/dennis-interviewing-founder.svg";
 const CITIES = ["Accra", "Ghana first", "Founding cohort"];
 
 const ENTRANCE_DURATION_SECONDS = 0.8;
@@ -26,7 +27,7 @@ export default function AboutMasthead() {
       <div className="lens-fade-y absolute inset-0">
         <SafeImage
           src={HERO_IMAGE}
-          alt="The Startup Lens recording a founder conversation"
+          alt="Dennis Opoku Asiedu, Founder & CEO, interviewing a founder for The Startup Lens"
           fill
           priority
           unoptimized

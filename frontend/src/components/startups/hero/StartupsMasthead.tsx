@@ -7,7 +7,10 @@ import SafeImage from "@/components/shared/SafeImage";
 import { motion } from "framer-motion";
 import type { PublicStartup } from "@/lib/api/public";
 
-const HERO_IMAGE = "/logos/pexels-kingjulas-10353711 (1).jpg";
+// Illustrative Unsplash photo (Unsplash License) of African builders pair-programming;
+// replace with an own shoot photo when available.
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=1920";
 const ENTRANCE_DURATION_SECONDS = 0.8;
 const ENTRANCE_OFFSET_PX = 20;
 const COPY_DELAY_SECONDS = 0.12;
@@ -36,7 +39,7 @@ export default function StartupsMasthead({
       <div className="lens-fade-y absolute inset-0">
         <SafeImage
           src={HERO_IMAGE}
-          alt=""
+          alt="Illustrative photo of African builders pair-programming on a laptop"
           fill
           priority
           unoptimized

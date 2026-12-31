@@ -2,8 +2,10 @@ import SafeImage from "@/components/shared/SafeImage";
 import SectionHeading from "@/components/shared/section-heading/SectionHeading";
 import Reveal from "@/components/shared/motion/Reveal";
 
+// Illustrative Pexels photo (Pexels License, Kampus Production) of a young African
+// builder focused on his laptop; replace with an own shoot photo when available.
 const AFRICA_IMAGE =
-  "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=1600";
+  "https://images.pexels.com/photos/5940710/pexels-photo-5940710.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const HUBS = "Accra / Lagos / Nairobi / Kigali";
 
 export default function WhyAfrica() {
@@ -14,7 +16,7 @@ export default function WhyAfrica() {
           <div className="relative aspect-[16/9] overflow-hidden rounded-[32px] bg-tsl-surface sm:aspect-[21/9]">
             <SafeImage
               src={AFRICA_IMAGE}
-              alt="African founders and engineers collaborating in a workshop"
+              alt="Illustrative photo of a young African builder focused on his laptop"
               fill
               unoptimized
               sizes="(max-width: 1280px) 100vw, 1200px"
