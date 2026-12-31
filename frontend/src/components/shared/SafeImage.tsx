@@ -35,7 +35,7 @@ export default function SafeImage({ src, alt, fallbackLabel, fallbackClassName, 
   if (!remoteAllowed) {
     try {
       const host = new URL(url).hostname;
-      remoteAllowed = ["images.unsplash.com", "plus.unsplash.com", "firebasestorage.googleapis.com", "i.ytimg.com", "lh3.googleusercontent.com"].includes(host) || host.endsWith(".onrender.com");
+      remoteAllowed = ["images.unsplash.com", "plus.unsplash.com", "images.pexels.com", "firebasestorage.googleapis.com", "i.ytimg.com", "lh3.googleusercontent.com"].includes(host) || host.endsWith(".onrender.com");
     } catch { remoteAllowed = false; }
   }
   return (

@@ -12,8 +12,9 @@ export default function Hero() {
 
       <div className="absolute inset-0 z-0">
         <Image
-          src="/two-men-producing-radio-show-at-home.jpg"
-          alt="The Startup Lens — Builders in Action"
+          src="/images/dennis-interviewing-founder.svg"
+          unoptimized
+          alt="Dennis Opoku Asiedu interviewing a founder for The Startup Lens"
           fill
           priority
           className="object-cover object-center filter grayscale contrast-110 opacity-70 scale-105"

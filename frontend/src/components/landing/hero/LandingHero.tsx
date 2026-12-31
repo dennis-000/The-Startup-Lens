@@ -21,6 +21,11 @@ const EXPLORE_LINKS = [
   { label: "Events", href: "/events", icon: CalendarDays },
 ] as const;
 
+// Illustrative Pexels photo (Pexels License, Jep Gambardella) of builders working at
+// computers; replace with an own shoot photo when available.
+const BUILDERS_TILE_IMAGE =
+  "https://images.pexels.com/photos/7689637/pexels-photo-7689637.jpeg?auto=compress&cs=tinysrgb&w=900";
+
 const PHOTO_TILE_CLASS =
   "relative overflow-hidden rounded-[1.35rem] border-4 border-white bg-white shadow-[0_24px_50px_-24px_rgba(18,32,47,0.45)]";
 
@@ -83,11 +88,11 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
             className={`${PHOTO_TILE_CLASS} aspect-[16/10] w-full rotate-2`}
           >
             <Image
-              src="/logos/pexels-kingjulas-10353711 (1).jpg"
+              src={BUILDERS_TILE_IMAGE}
               alt=""
               fill
               sizes="320px"
-              className="object-cover object-[50%_68%]"
+              className="object-cover object-[50%_35%]"
             />
             <figcaption className={PHOTO_LABEL_CLASS}>Builders</figcaption>
           </figure>
@@ -190,11 +195,11 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
               className={`${PHOTO_TILE_CLASS} col-span-2 mt-6 aspect-[3/4] rotate-2 border-[3px]`}
             >
               <Image
-                src="/logos/pexels-kingjulas-10353711 (1).jpg"
+                src={BUILDERS_TILE_IMAGE}
                 alt=""
                 fill
                 sizes="(max-width: 640px) 31vw, 180px"
-                className="object-cover object-[50%_68%]"
+                className="object-cover object-[50%_35%]"
               />
               <figcaption className={`${PHOTO_LABEL_CLASS} bottom-2 left-2 px-2 text-[10px] sm:text-[11px]`}>
                 Builders
