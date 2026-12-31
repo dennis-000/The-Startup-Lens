@@ -49,7 +49,10 @@ export const loadAuthConfig = (env: AppEnv): AuthConfig => {
     cookieSecure: process.env.COOKIE_SECURE === "true" || env.nodeEnv === "production",
     cookieSameSite: parseSameSite(process.env.COOKIE_SAMESITE),
     cookieDomain: process.env.COOKIE_DOMAIN,
-    googleClientId: process.env.GOOGLE_CLIENT_ID,
+    // Env dashboards often keep a trailing newline or space from copy-paste.
+    // Trim here because the frontend trims its copy before rendering the button,
+    // and an untrimmed server copy would reject every valid Google token.
+    googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || undefined,
     adminEmails: (process.env.ADMIN_EMAILS ?? "")
       .split(",")
       .map((email) => email.trim().toLowerCase())
