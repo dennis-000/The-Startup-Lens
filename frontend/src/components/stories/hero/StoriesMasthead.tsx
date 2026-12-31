@@ -79,12 +79,13 @@ export default function StoriesMasthead() {
           }}
         >
           <Image
-            src="/logos/stories-hero.jpg"
-            alt="African builders and creators documenting their work"
+            src="/images/dennis-interviewing-founder.svg"
+            unoptimized
+            alt="Dennis Opoku Asiedu interviewing a founder for The Startup Lens"
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-[50%_42%]"
           />
           <span className="absolute bottom-4 left-4 inline-flex min-h-8 items-center rounded-full bg-[#0A0F18]/85 px-4 py-1.5 font-sans text-xs font-medium text-white backdrop-blur">
             Field notes from Ghana and beyond

@@ -62,12 +62,13 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
             className={`${PHOTO_TILE_CLASS} aspect-[4/5] w-full rotate-2`}
           >
             <Image
-              src="/logos/stories-hero.jpg"
+              src="/images/dennis-interviewing-founder.svg"
+                unoptimized
               alt=""
               fill
               priority
               sizes="320px"
-              className="object-cover object-center"
+              className="object-cover object-[68%_38%]"
             />
             <figcaption className={PHOTO_LABEL_CLASS}>Stories</figcaption>
           </figure>
@@ -173,12 +174,13 @@ export default function LandingHero({ builders, content: remoteContent }: Landin
               className={`${PHOTO_TILE_CLASS} col-span-3 aspect-[4/3] -rotate-2 border-[3px]`}
             >
               <Image
-                src="/logos/stories-hero.jpg"
+                src="/images/dennis-interviewing-founder.svg"
+                unoptimized
                 alt=""
                 fill
                 priority
                 sizes="(max-width: 640px) 31vw, 180px"
-                className="object-cover object-[30%_32%]"
+                className="object-cover object-[50%_38%]"
               />
               <figcaption className={`${PHOTO_LABEL_CLASS} bottom-2 left-2 px-2 text-[10px] sm:text-[11px]`}>
                 Stories
