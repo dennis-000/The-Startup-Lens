@@ -2,7 +2,8 @@ import { Router } from "express";
 import type pg from "pg";
 import type { AuthConfig } from "../../../config/auth/loadAuthConfig.js";
 import { requireAuth } from "../../../http/middleware/auth/requireAuth.js";
-import { googleController } from "../controller/google/googleController.js";
+import { googleCallbackController } from "../controller/google/googleCallbackController.js";
+import { googleStartController } from "../controller/google/googleStartController.js";
 import { loginController } from "../controller/login/loginController.js";
 import { logoutController } from "../controller/logout/logoutController.js";
 import { meController } from "../controller/me/meController.js";
@@ -14,7 +15,8 @@ export const createAuthRoutes = (pool: pg.Pool, auth: AuthConfig): Router => {
 
   router.post("/signup", signupController(pool, auth));
   router.post("/login", loginController(pool, auth));
-  router.post("/google", googleController(pool, auth));
+  router.get("/google/start", googleStartController(auth));
+  router.get("/google/callback", googleCallbackController(pool, auth));
   router.post("/logout", logoutController(auth));
   // /me is protected by cookie auth; the controller reads req.auth.id set by middleware.
   router.get("/me", requireAuth(auth), meController(pool, auth));

@@ -13,11 +13,19 @@ Set these in Vercel for Production and Preview, then redeploy:
 ```env
 NEXT_PUBLIC_APP_URL=https://<production-domain>
 NEXT_PUBLIC_API_URL=https://the-startup-lens-api.onrender.com/api
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=686568141533-obeerv6nius9g2gdmjd2c2plibqb1nj5.apps.googleusercontent.com
 NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=<optional Search Console token>
 ```
 
-After the production domain is known, add that exact origin to Google OAuth authorized JavaScript origins and to Render `CORS_ORIGIN`. Keep localhost origins for local testing.
+Set these in Render for the API:
+
+```env
+APP_URL=https://<production-domain>
+GOOGLE_CLIENT_ID=<web-client-id>
+GOOGLE_CLIENT_SECRET=<web-client-secret>
+GOOGLE_REDIRECT_URI=https://the-startup-lens-api.onrender.com/api/auth/google/callback
+```
+
+Add the exact frontend origin to Render `CORS_ORIGIN`, and add the full `GOOGLE_REDIRECT_URI` value to Google OAuth Authorized redirect URIs. Keep the localhost callback URL for local testing. Do not put Google credentials in the frontend environment.
 
 ## Health and monitoring
 

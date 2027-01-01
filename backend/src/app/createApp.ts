@@ -83,9 +83,15 @@ export const createApp = (deps: AppDeps): Express => {
   // Form posts carry the RFC 8058 one-click unsubscribe callback.
   app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
-  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    field: "auth",
+    message: "Too many sign-in attempts.",
+    detail: "Wait a few minutes before trying Google sign-in again.",
+  });
   const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
-  app.use(["/api/auth/login", "/api/auth/signup", "/api/auth/google"], authLimiter);
+  app.use(["/api/auth/login", "/api/auth/signup", "/api/auth/google/start"], authLimiter);
   app.use(["/api/contact", "/api/submissions", "/api/story-submissions", "/api/newsletter"], formLimiter);
 
   app.get("/api/health", healthRoute(deps.pool));

@@ -54,10 +54,13 @@ Copy `.env.example` to `.env`. `.env` is gitignored.
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
 | `COOKIE_SAMESITE` | `lax` | `lax`, `strict`, or `none` |
 | `COOKIE_DOMAIN` | unset | Only needed for cross-subdomain cookies |
-| `GOOGLE_CLIENT_ID` | unset | Required for `POST /api/auth/google` |
+| `GOOGLE_CLIENT_ID` | unset | Google OAuth web client ID for the redirect flow |
+| `GOOGLE_CLIENT_SECRET` | unset | Google OAuth web client secret used only by the backend token exchange |
+| `GOOGLE_REDIRECT_URI` | unset | Full backend callback URL; must match Google Cloud Authorized redirect URIs |
+| `APP_URL` | unset | Public frontend origin used after login, signup, and Google callback redirects |
 | `ADMIN_EMAILS` | unset | Comma-separated emails promoted to `admin` only after Google verifies ownership during Google sign-in. Production: `asiedudennis30@gmail.com,thestartuplens2@gmail.com` |
 
-Google sign-in verifies the ID token against Google's `tokeninfo` endpoint and checks the audience, issuer, subject, and expiry against `GOOGLE_CLIENT_ID`. No Google SDK or client secret is needed for this ID-token flow. Use the same OAuth web client ID as the frontend `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, and add the frontend origins to that client's Authorized JavaScript origins in Google Cloud.
+Google sign-in uses a server-side authorization code redirect flow. `GET /api/auth/google/start` returns the Google authorization URL and sets an httpOnly state cookie. Google redirects to `GET /api/auth/google/callback`; the backend validates state, exchanges the code using `GOOGLE_CLIENT_SECRET`, verifies the returned ID token, sets the session cookie, and redirects back to `APP_URL`. Add the full `GOOGLE_REDIRECT_URI` value under Authorized redirect URIs in Google Cloud.
 
 For a deployed frontend and API on different origins, set `CORS_ORIGIN` to the exact frontend origin (comma-separate multiple origins, such as production plus `http://localhost:3000` for local development against the deployed API), `COOKIE_SECURE=true`, and `COOKIE_SAMESITE=none` so the browser accepts the cross-site session cookie. Same-site deployments can keep `COOKIE_SAMESITE=lax`.
 
@@ -68,7 +71,9 @@ The repository root contains a `render.yaml` Blueprint for the Express API. It c
 Before deploying, create a production Postgres database (for example Neon, Supabase, or Render Postgres) and copy its connection string. In Render, create a Blueprint from this repository and provide:
 
 - `DATABASE_URL`: the production Postgres connection string
-- `GOOGLE_CLIENT_ID`: the same Google OAuth web client ID used by the frontend
+- `GOOGLE_CLIENT_ID`: the Google OAuth web client ID
+- `GOOGLE_CLIENT_SECRET`: the Google OAuth web client secret
+- `GOOGLE_REDIRECT_URI`: `https://the-startup-lens-api.onrender.com/api/auth/google/callback`
 
 The Blueprint sets `NODE_ENV=production`, `CORS_ORIGIN=https://the-startup-lens.vercel.app,http://localhost:3000,http://localhost`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, and generates `JWT_SECRET`, and sets `ADMIN_EMAILS=asiedudennis30@gmail.com,thestartuplens2@gmail.com` so Dennis can open `/admin/dashboard` after signing in with Google using either email. After Render gives the API a URL such as `https://the-startup-lens-api.onrender.com`, set the frontend host variable `NEXT_PUBLIC_API_URL=https://the-startup-lens-api.onrender.com/api` and redeploy the frontend.
 

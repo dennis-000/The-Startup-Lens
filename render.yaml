@@ -23,9 +23,14 @@ services:
       # Paste the production Postgres connection string in Render.
       - key: DATABASE_URL
         sync: false
-      # Paste the same Google OAuth web client ID used by the frontend.
+      # Server-side Google OAuth redirect flow. Add GOOGLE_REDIRECT_URI to
+      # Authorized redirect URIs in Google Cloud for this web client.
       - key: GOOGLE_CLIENT_ID
         sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: https://the-startup-lens-api.onrender.com/api/auth/google/callback
       # Newsletter (see docs/newsletter-automation.md). Gmail API over
       # HTTPS is preferred because Render free blocks SMTP 465/587.
       # Paste OAuth values in Render only; never commit them.
