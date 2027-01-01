@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import AuthSplitLayout from "@/components/auth/AuthSplitLayout";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { ApiError, warmBackend } from "@/lib/api/client";
+import {
+  getApiErrorMessage,
+  getFieldErrors,
+  warmBackend,
+} from "@/lib/api/client";
 import {
   getCurrentUserApi,
   loginWithEmailApi,
@@ -31,6 +35,15 @@ function resolvePostLoginPath(): string {
   return "/dashboard";
 }
 
+const GOOGLE_LOGIN_ERROR_MESSAGES: Record<string, string> = {
+  google_sign_in_expired: "Google sign-in expired. Please try again.",
+  google_access_denied: "Google sign-in was cancelled or denied.",
+  google_sign_in_unavailable:
+    "Google sign-in is temporarily unavailable. Please try again.",
+  google_auth_failed: "Google sign-in could not be completed. Please try again.",
+  google_email_unverified: "Your Google email is not verified.",
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -40,6 +53,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [slow, setSlow] = useState(false);
   const resetSent = false;
 
@@ -59,6 +74,29 @@ export default function LoginPage() {
     };
   }, [router]);
 
+  // The backend callback redirects failures here with error codes. Read them
+  // once on mount, show the friendly message, and remove the query params so a
+  // refresh does not replay the old error.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const errorCode = params.get("error");
+    if (!errorCode) return;
+
+    setError(
+      GOOGLE_LOGIN_ERROR_MESSAGES[errorCode] ??
+        "Google sign-in could not be completed. Please try again.",
+    );
+
+    params.delete("error");
+    params.delete("google_error");
+    const query = params.toString();
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+    );
+  }, []);
+
   useEffect(() => { void warmBackend(); }, []);
   useEffect(() => {
     if (!loading && !googleLoading) { setSlow(false); return; }
@@ -70,6 +108,8 @@ export default function LoginPage() {
     e.preventDefault();
     if (loading || googleLoading) return;
     setError(null);
+    setErrorDetails([]);
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -80,18 +120,22 @@ export default function LoginPage() {
       notifyAuthStateChanged();
       router.push(resolvePostLoginPath());
     } catch (err: unknown) {
-      if (err instanceof ApiError) {
-        if (err.code === "INVALID_CREDENTIALS") {
-          setError("Invalid email address or password. Please verify and try again.");
-        } else {
-          setError(err.message);
-        }
-      } else {
-        setError("Unable to reach the server. Please check your connection and try again.");
-      }
+      setError(
+        getApiErrorMessage(
+          err,
+          "Unable to reach the server. Please check your connection and try again.",
+        ),
+      );
+      setFieldErrors(getFieldErrors(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGoogleError = (message: string, details: string[] = []) => {
+    setError(message);
+    setErrorDetails(details);
+    setFieldErrors({});
   };
 
   const handleForgotPassword = async () => {
@@ -115,7 +159,16 @@ export default function LoginPage() {
         {error && (
           <div role="alert" className="p-3.5 rounded-xl bg-red-500/10 border border-red-400/40 flex items-start space-x-2.5 text-xs text-red-300 font-sans">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
-            <span>{error}</span>
+            <div>
+              <span>{error}</span>
+              {errorDetails.length > 0 && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-red-200">
+                  {errorDetails.map((detail, index) => (
+                    <li key={`${detail}-${index}`}>{detail}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
 
@@ -147,6 +200,11 @@ export default function LoginPage() {
               placeholder="founder@startup.africa"
               className="w-full bg-tsl-black-soft hover:border-tsl-blue/50 border border-tsl-grey/40 focus:bg-tsl-black-soft min-h-11 rounded-xl px-4 py-3 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 transition-all font-sans"
             />
+            {fieldErrors.email?.map((message, index) => (
+              <p key={`${message}-${index}`} className="text-xs text-red-400 font-sans">
+                {message}
+              </p>
+            ))}
           </div>
 
           <div className="space-y-1.5">
@@ -182,6 +240,11 @@ export default function LoginPage() {
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {fieldErrors.password?.map((message, index) => (
+              <p key={`${message}-${index}`} className="text-xs text-red-400 font-sans">
+                {message}
+              </p>
+            ))}
           </div>
 
           <div className="flex items-center space-x-2 pt-1">
@@ -228,13 +291,10 @@ export default function LoginPage() {
 
         <GoogleSignInButton
           mode="login"
+          nextPath={resolvePostLoginPath()}
           disabled={loading}
           onLoadingChange={setGoogleLoading}
-          onError={setError}
-          onAuthenticated={() => {
-            setError(null);
-            router.push(resolvePostLoginPath());
-          }}
+          onError={handleGoogleError}
         />
 
         <div className="text-center pt-2">

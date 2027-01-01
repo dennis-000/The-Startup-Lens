@@ -42,7 +42,6 @@ Copy the values into `.env.local` for local development. The API base URL defaul
 ```bash
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:4000/api
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 ```
 
 Optional integrations:
@@ -58,22 +57,23 @@ The legacy Firebase helper in `src/lib/firebase/config.ts` still reads `NEXT_PUB
 
 ### Google sign-in
 
-The login and signup pages use Google Identity Services. The browser receives a Google ID token and sends it to `POST /api/auth/google`; the backend verifies it and sets the normal Startup Lens session cookie.
+Google sign-in uses a server-side OAuth redirect flow. The frontend renders a custom button that asks `GET /api/auth/google/start` for the Google authorization URL, then navigates the browser there. Google redirects back to the backend callback, which exchanges the code, sets the session cookie, and redirects to the app. No Google script or OAuth credentials are loaded in the browser.
 
-Create one **Web application** OAuth client in Google Cloud / Google Auth Platform, then use its client ID in both places:
+Google OAuth configuration lives in the backend environment:
 
-- Frontend host: `NEXT_PUBLIC_GOOGLE_CLIENT_ID=<client-id>`
-- Backend host: `GOOGLE_CLIENT_ID=<same-client-id>`
+- `GOOGLE_CLIENT_ID=<client-id>`
+- `GOOGLE_CLIENT_SECRET=<client-secret>`
+- `GOOGLE_REDIRECT_URI=<backend callback URL>`
+- `APP_URL=<frontend origin>`
 
-Add every origin that displays the button under **Authorized JavaScript origins**, with no path or trailing slash. For this project that normally means:
+Add the full `GOOGLE_REDIRECT_URI` value under **Authorized redirect URIs** in Google Cloud, for example:
 
 ```text
-http://localhost
-http://localhost:3000
-https://the-startup-lens.vercel.app
+http://localhost:4000/api/auth/google/callback
+https://the-startup-lens-api.onrender.com/api/auth/google/callback
 ```
 
-Add the production custom domain too when one is connected. No redirect URI is needed for this popup/ID-token flow. Because `NEXT_PUBLIC_*` values are bundled at build time, redeploy the frontend after changing `NEXT_PUBLIC_GOOGLE_CLIENT_ID` or `NEXT_PUBLIC_API_URL`.
+Because `NEXT_PUBLIC_*` values are bundled at build time, redeploy the frontend after changing `NEXT_PUBLIC_API_URL`.
 
 ## Routes
 

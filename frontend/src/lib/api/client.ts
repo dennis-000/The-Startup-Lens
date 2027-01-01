@@ -37,6 +37,20 @@ export class ApiError extends Error {
   }
 }
 
+// The envelope's message is the top-level alert text. Field errors stay
+// separate so forms can render errors.email, errors.password, and so on beside
+// their matching inputs.
+export const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (!(error instanceof ApiError)) return fallback;
+  const message = error.message.trim();
+  return message || fallback;
+};
+
+export const getFieldErrors = (error: unknown): Record<string, string[]> => {
+  if (!(error instanceof ApiError)) return {};
+  return error.errors ?? {};
+};
+
 export type ApiFetchOptions = RequestInit & {
   timeoutMs?: number;
   retries?: number;

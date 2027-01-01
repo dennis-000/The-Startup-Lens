@@ -45,12 +45,13 @@ export async function loginWithEmailApi(input: {
   return data.user;
 }
 
-export async function loginWithGoogleApi(idToken: string): Promise<PublicUser> {
-  const data = await apiFetch<{ user: PublicUser }>("/auth/google", {
-    method: "POST", body: JSON.stringify({ idToken }),
-    timeoutMs: AUTH_TIMEOUT_MS, retries: 1,
-  });
-  return data.user;
+export async function startGoogleOAuthApi(nextPath: string): Promise<string> {
+  const params = new URLSearchParams({ next: nextPath });
+  const data = await apiFetch<{ redirect_uri: string }>(
+    `/auth/google/start?${params.toString()}`,
+    { method: "GET", timeoutMs: AUTH_TIMEOUT_MS, retries: 1 },
+  );
+  return data.redirect_uri;
 }
 
 export async function getCurrentUserApi(): Promise<PublicUser | null> {

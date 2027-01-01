@@ -976,6 +976,14 @@ footer a[class*="bg-"]:not([class*="rounded-"]) {
   }
 }
 
+/* Tailwind's preflight leaves enabled buttons on the default cursor. Make every
+   interactive button show the pointer cursor while disabled buttons keep their
+   own disabled cursor styling. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 /* Accessibility floor: no rendered text below 12px, even for micro-labels. */
 .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {

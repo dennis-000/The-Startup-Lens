@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import AuthSplitLayout from "@/components/auth/AuthSplitLayout";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { ApiError, warmBackend } from "@/lib/api/client";
+import {
+  getApiErrorMessage,
+  getFieldErrors,
+  warmBackend,
+} from "@/lib/api/client";
 import {
   getCurrentUserApi,
   notifyAuthStateChanged,
@@ -36,6 +40,8 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [slow, setSlow] = useState(false);
 
   // Signed-in users cannot create a second account, so send them straight to
@@ -65,6 +71,8 @@ export default function SignUpPage() {
     e.preventDefault();
     if (loading || googleLoading) return;
     setError(null);
+    setErrorDetails([]);
+    setFieldErrors({});
 
     if (!agreed) {
       setError("Please agree to the Terms of Service & Privacy Policy to continue.");
@@ -72,7 +80,8 @@ export default function SignUpPage() {
     }
 
     if (password.length < 10) {
-      setError("Password must be at least 10 characters long.");
+      setError("Please check the highlighted fields.");
+      setFieldErrors({ password: ["Password must be at least 10 characters long."] });
       return;
     }
 
@@ -89,18 +98,22 @@ export default function SignUpPage() {
       try { window.sessionStorage.setItem("tsl-signup-sector", sector); } catch { /* private mode */ }
       router.push("/onboarding");
     } catch (err: unknown) {
-      if (err instanceof ApiError) {
-        if (err.code === "EMAIL_ALREADY_IN_USE") {
-          setError("An account with this email address already exists. Please sign in instead.");
-        } else {
-          setError(err.message);
-        }
-      } else {
-        setError("Unable to reach the server. Please check your connection and try again.");
-      }
+      setError(
+        getApiErrorMessage(
+          err,
+          "Unable to reach the server. Please check your connection and try again.",
+        ),
+      );
+      setFieldErrors(getFieldErrors(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGoogleError = (message: string, details: string[] = []) => {
+    setError(message);
+    setErrorDetails(details);
+    setFieldErrors({});
   };
 
   return (
@@ -118,7 +131,16 @@ export default function SignUpPage() {
         {error && (
           <div role="alert" className="p-3.5 rounded-xl bg-red-500/10 border border-red-400/40 flex items-start space-x-2.5 text-xs text-red-300 font-sans">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
-            <span>{error}</span>
+            <div>
+              <span>{error}</span>
+              {errorDetails.length > 0 && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-red-200">
+                  {errorDetails.map((detail, index) => (
+                    <li key={`${detail}-${index}`}>{detail}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
 
@@ -161,6 +183,11 @@ export default function SignUpPage() {
               />
             </div>
           </div>
+          {fieldErrors.displayName?.map((message, index) => (
+            <p key={`${message}-${index}`} className="text-xs text-red-400 font-sans">
+              {message}
+            </p>
+          ))}
 
           <div className="space-y-1">
             <label htmlFor="signup-email" className="text-[11px] font-sans tracking-[0.01em] text-tsl-white-soft font-semibold block">
@@ -176,6 +203,11 @@ export default function SignUpPage() {
               placeholder="founder@startup.africa"
               className="w-full bg-tsl-black-soft hover:border-tsl-blue/50 border border-tsl-grey/40 focus:bg-tsl-black-soft min-h-11 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-tsl-white placeholder:text-tsl-grey focus:outline-none focus:border-tsl-blue focus:ring-2 focus:ring-tsl-blue/40 transition-all font-sans"
             />
+            {fieldErrors.email?.map((message, index) => (
+              <p key={`${message}-${index}`} className="text-xs text-red-400 font-sans">
+                {message}
+              </p>
+            ))}
           </div>
 
           <div className="space-y-1">
@@ -220,6 +252,11 @@ export default function SignUpPage() {
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {fieldErrors.password?.map((message, index) => (
+              <p key={`${message}-${index}`} className="text-xs text-red-400 font-sans">
+                {message}
+              </p>
+            ))}
           </div>
 
           <div className="flex items-start space-x-2 pt-1">
@@ -273,6 +310,7 @@ export default function SignUpPage() {
 
         <GoogleSignInButton
           mode="signup"
+          nextPath="/onboarding"
           disabled={loading || !agreed}
           disabledMessage={
             agreed
@@ -280,11 +318,7 @@ export default function SignUpPage() {
               : "Please agree to the Terms of Service & Privacy Policy before signing up with Google."
           }
           onLoadingChange={setGoogleLoading}
-          onError={setError}
-          onAuthenticated={() => {
-            setError(null);
-            router.push("/onboarding");
-          }}
+          onError={handleGoogleError}
         />
 
         <div className="text-center pt-1">

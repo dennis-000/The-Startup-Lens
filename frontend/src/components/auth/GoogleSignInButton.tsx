@@ -1,61 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { ApiError } from "@/lib/api/client";
-import {
-  loginWithGoogleApi,
-  notifyAuthStateChanged,
-  type PublicUser,
-} from "@/lib/api/auth";
-
-type GoogleCredentialResponse = {
-  credential?: string;
-};
-
-type GoogleAccountsId = {
-  initialize: (config: {
-    client_id: string;
-    callback: (response: GoogleCredentialResponse) => void;
-    ux_mode: "popup";
-    auto_select: false;
-    cancel_on_tap_outside: true;
-  }) => void;
-  renderButton: (
-    parent: HTMLElement,
-    options: {
-      type: "standard";
-      theme: "filled_black";
-      size: "large";
-      text: "signin_with" | "signup_with";
-      shape: "pill";
-      logo_alignment: "left";
-      width: number;
-    },
-  ) => void;
-};
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: GoogleAccountsId;
-      };
-    };
-  }
-}
+import { getApiErrorMessage, getFieldErrors } from "@/lib/api/client";
+import { startGoogleOAuthApi } from "@/lib/api/auth";
 
 type GoogleSignInButtonProps = {
   mode: "login" | "signup";
+  nextPath: string;
   disabled?: boolean;
   disabledMessage?: string;
-  onAuthenticated: (user: PublicUser) => void;
-  onError: (message: string) => void;
+  onError: (message: string, details?: string[]) => void;
   onLoadingChange?: (loading: boolean) => void;
 };
 
-function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
+type ButtonPhase = "idle" | "requesting" | "redirecting";
+
+const REDIRECT_DELAY_MS = 2000;
+const BUTTON_BASE_CLASS =
+  "group flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-tsl-surface-border px-4 py-3 font-sans text-sm font-medium text-tsl-white transition-colors duration-200 hover:border-tsl-blue/60 hover:bg-tsl-blue/10 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70";
+
+const GoogleIcon = ({ className = "w-4 h-4" }: { className?: string }) => {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -76,193 +41,102 @@ function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
       />
     </svg>
   );
-}
+};
 
-function googleErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === "GOOGLE_AUTH_NOT_CONFIGURED") {
-      return "Google sign-in is not configured on the server yet. Please use email for now.";
-    }
-    if (error.code === "GOOGLE_EMAIL_NOT_VERIFIED") {
-      return "Your Google account email is not verified. Verify it with Google, then try again.";
-    }
-    if (error.code === "INVALID_GOOGLE_TOKEN") {
-      return "Google could not verify that sign-in. Please try again.";
-    }
-    if (error.code === "GOOGLE_AUTH_UNAVAILABLE") {
-      return "Google sign-in is temporarily unavailable. Please try again shortly.";
-    }
-    return error.message;
-  }
+const GOOGLE_ERROR_FALLBACK =
+  "Unable to reach the server. Please check your connection and try again.";
 
-  return "Unable to reach the backend server. Please check the API connection and try again.";
-}
+const googleErrorMessage = (error: unknown): string => {
+  return getApiErrorMessage(error, GOOGLE_ERROR_FALLBACK);
+};
 
-export default function GoogleSignInButton({
+const googleErrorDetails = (error: unknown): string[] => {
+  return getFieldErrors(error).google ?? [];
+};
+
+// Google auth is a server redirect flow: this button only asks our API for
+// the Google authorization URL, shows a short redirect state, then leaves the
+// page. Keeping Google's script out of the browser avoids account chip UI and
+// keeps the OAuth client secret on the backend.
+const GoogleSignInButton = ({
   mode,
+  nextPath,
   disabled = false,
   disabledMessage,
-  onAuthenticated,
   onError,
   onLoadingChange,
-}: GoogleSignInButtonProps) {
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const authenticatingRef = useRef(false);
-  const callbacksRef = useRef({ onAuthenticated, onError, onLoadingChange });
-  const [scriptReady, setScriptReady] = useState(false);
-  const [scriptFailed, setScriptFailed] = useState(false);
-  const [scriptAttempt, setScriptAttempt] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [waiting, setWaiting] = useState(false);
+}: GoogleSignInButtonProps) => {
+  const [phase, setPhase] = useState<ButtonPhase>("idle");
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const callbacksRef = useRef({ onError, onLoadingChange });
 
   useEffect(() => {
-    callbacksRef.current = { onAuthenticated, onError, onLoadingChange };
-  }, [onAuthenticated, onError, onLoadingChange]);
+    callbacksRef.current = { onError, onLoadingChange };
+  }, [onError, onLoadingChange]);
 
-  // If Google's script never arrives (slow network / blocked), fail visibly
-  // with a retry instead of an eternal "Loading Google…".
   useEffect(() => {
-    if (scriptReady || scriptFailed || disabled || !clientId) return;
-    const t = setTimeout(() => setScriptFailed(true), 15000);
-    return () => clearTimeout(t);
-  }, [scriptReady, scriptFailed, disabled, clientId, scriptAttempt]);
-
-  const setAuthLoading = useCallback((nextLoading: boolean) => {
-    setLoading(nextLoading);
-    callbacksRef.current.onLoadingChange?.(nextLoading);
+    return () => {
+      // Leaving the page before the delay fires must not navigate later from
+      // an unmounted auth page.
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
   }, []);
 
-  const handleCredential = useCallback(
-    async (response: GoogleCredentialResponse) => {
-      if (authenticatingRef.current) return;
+  const handleClick = async () => {
+    if (phase !== "idle") return;
 
-      if (!response.credential) {
-        callbacksRef.current.onError(
-          "Google did not return a sign-in credential. Please try again.",
-        );
-        return;
-      }
+    if (disabled) {
+      if (disabledMessage) callbacksRef.current.onError(disabledMessage);
+      return;
+    }
 
-      authenticatingRef.current = true;
-      setWaiting(false);
-      setAuthLoading(true);
+    setPhase("requesting");
+    callbacksRef.current.onLoadingChange?.(true);
 
-      try {
-        const user = await loginWithGoogleApi(response.credential);
-        notifyAuthStateChanged();
-        callbacksRef.current.onAuthenticated(user);
-      } catch (error) {
-        callbacksRef.current.onError(googleErrorMessage(error));
-      } finally {
-        authenticatingRef.current = false;
-        setAuthLoading(false);
-      }
-    },
-    [setAuthLoading],
-  );
+    try {
+      const redirectUri = await startGoogleOAuthApi(nextPath);
+      setPhase("redirecting");
 
-  useEffect(() => {
-    if (!clientId || disabled || !scriptReady || !buttonRef.current) return;
-
-    const google = window.google;
-    if (!google) return;
-
-    const container = buttonRef.current;
-    container.replaceChildren();
-
-    google.accounts.id.initialize({
-      client_id: clientId,
-      callback: handleCredential,
-      ux_mode: "popup",
-      auto_select: false,
-      cancel_on_tap_outside: true,
-    });
-    google.accounts.id.renderButton(container, {
-      type: "standard",
-      theme: "filled_black",
-      size: "large",
-      text: mode === "signup" ? "signup_with" : "signin_with",
-      shape: "pill",
-      logo_alignment: "left",
-      // Google caps its rendered button at 400px. Centering that button keeps
-      // the official account picker while matching the auth card layout.
-      width: Math.min(container.clientWidth || 400, 400),
-    });
-  }, [clientId, disabled, handleCredential, mode, scriptReady]);
+      // Keep the redirecting state visible briefly so the button does not
+      // appear to do nothing before the browser leaves the page.
+      redirectTimerRef.current = setTimeout(() => {
+        window.location.assign(redirectUri);
+      }, REDIRECT_DELAY_MS);
+    } catch (error) {
+      callbacksRef.current.onError(
+        googleErrorMessage(error),
+        googleErrorDetails(error),
+      );
+      setPhase("idle");
+      callbacksRef.current.onLoadingChange?.(false);
+    }
+  };
 
   const label = mode === "signup" ? "Sign up with Google" : "Sign in with Google";
-
-  if (!clientId || disabled || scriptFailed) {
-    return (
-      <button
-        type="button"
-        disabled={loading}
-        onClick={() => {
-          if (!clientId) {
-            onError(
-              "Google sign-in is not configured yet. Add NEXT_PUBLIC_GOOGLE_CLIENT_ID to the frontend and GOOGLE_CLIENT_ID to the backend.",
-            );
-          } else if (scriptFailed) {
-            setScriptFailed(false);
-            setScriptReady(false);
-            setScriptAttempt((attempt) => attempt + 1);
-          } else if (disabledMessage) {
-            onError(disabledMessage);
-          }
-        }}
-        className="group flex min-h-11 w-full items-center justify-center gap-3 rounded-full border border-tsl-surface-border px-4 py-3 font-sans text-sm font-medium text-tsl-white transition-colors duration-200 hover:border-tsl-blue/60 hover:bg-tsl-blue/10 active:scale-[0.99] disabled:opacity-60"
-      >
-        <GoogleIcon className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-        <span>{label}</span>
-      </button>
-    );
-  }
+  const loading = phase !== "idle";
+  const buttonLabel =
+    phase === "redirecting"
+      ? "Redirecting you to Google..."
+      : phase === "requesting"
+        ? "Preparing Google sign-in..."
+        : label;
 
   return (
-    <>
-      <Script
-        key={scriptAttempt}
-        src="https://accounts.google.com/gsi/client"
-        strategy="afterInteractive"
-        onReady={() => setScriptReady(true)}
-        onError={() => setScriptFailed(true)}
-      />
-      <div className="relative flex min-h-11 w-full items-center justify-center">
-        <div
-          ref={buttonRef}
-          aria-label={label}
-          onClick={() => {
-            // GIS gives no callback when the popup is closed. If focus
-            // returns and no credential arrives shortly after, reset.
-            setWaiting(true);
-            const onFocus = () => {
-              setTimeout(() => {
-                if (!authenticatingRef.current) setWaiting(false);
-              }, 1200);
-              window.removeEventListener("focus", onFocus);
-            };
-            window.addEventListener("focus", onFocus);
-            setTimeout(() => { setWaiting(false); window.removeEventListener("focus", onFocus); }, 120000);
-          }}
-          className={loading ? "pointer-events-none opacity-60" : undefined}
-        />
-        {!scriptReady && !loading && (
-          <span className="pointer-events-none absolute inline-flex items-center gap-2 font-sans text-sm text-tsl-grey">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Loading Google…
-          </span>
-        )}
-        {(loading || waiting) && (
-          <span
-            role="status"
-            className="pointer-events-none absolute inline-flex items-center gap-2 rounded-full bg-tsl-surface px-3 py-1 font-sans text-xs text-tsl-white"
-          >
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {waiting && !loading ? "Waiting for Google…" : "Connecting Google…"}
-          </span>
-        )}
-      </div>
-    </>
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      aria-busy={loading}
+      className={BUTTON_BASE_CLASS}
+    >
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : (
+        <GoogleIcon className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+      )}
+      <span>{buttonLabel}</span>
+    </button>
   );
-}
+};
+
+export default GoogleSignInButton;
