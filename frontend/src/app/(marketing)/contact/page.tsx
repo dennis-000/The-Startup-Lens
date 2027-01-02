@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, MapPin, MessageCircle } from "lucide-react";
 import { submitContactApi } from "@/lib/api/intake";
-import { fetchSiteContentApi } from "@/lib/api/admin";
-import { CONTACT_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
+import { CONTACT_DEFAULTS } from "@/lib/content/siteContent";
+import { useSiteSection } from "@/lib/content/useSiteSection";
 import SocialLinks from "@/components/shared/SocialLinks";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { OFFICIAL_EMAIL } from "@/lib/site";
@@ -21,14 +21,7 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [content, setContent] = useState(CONTACT_DEFAULTS);
-  useEffect(() => {
-    let active = true;
-    fetchSiteContentApi()
-      .then((map) => { if (active) setContent(resolveContent(CONTACT_DEFAULTS, map["contact.page"])); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  const content = useSiteSection("contact.page", CONTACT_DEFAULTS);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

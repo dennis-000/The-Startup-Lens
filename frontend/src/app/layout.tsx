@@ -6,6 +6,9 @@ import Footer from "@/components/layout/Footer";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import { APP_URL } from "@/lib/site";
 import { DENNIS_SAME_AS, TSL_SAME_AS } from "@/lib/socials";
+import { getServerViewer } from "@/lib/api/authServer";
+import { fetchPublicSiteContent } from "@/lib/api/public";
+import SiteContentProvider from "@/components/content/SiteContentProvider";
 
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
@@ -82,11 +85,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+const RootLayout = async ({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>) => {
+  const [viewer, siteContent] = await Promise.all([
+    getServerViewer(),
+    fetchPublicSiteContent(),
+  ]);
+
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -117,10 +125,18 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Navbar />
-        <div id="main-content" tabIndex={-1} className="outline-none">{children}</div>
-        <Footer />
+        <SiteContentProvider content={siteContent}>
+          <Navbar
+            initialViewer={
+              viewer ? { username: viewer.builder?.username ?? null } : null
+            }
+          />
+          <div id="main-content" tabIndex={-1} className="outline-none">{children}</div>
+          <Footer />
+        </SiteContentProvider>
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

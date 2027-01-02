@@ -23,6 +23,7 @@ export const createConnection = async (
       statusCode: 404,
       code: "USER_NOT_FOUND",
       message: "User account not found",
+      errors: { auth: ["Sign in again and retry."] },
     });
   }
 
@@ -32,6 +33,7 @@ export const createConnection = async (
       statusCode: 404,
       code: "BUILDER_NOT_FOUND",
       message: "Builder profile not found",
+      errors: { toUsername: ["This builder profile no longer exists."] },
     });
   }
 
@@ -40,6 +42,7 @@ export const createConnection = async (
       statusCode: 400,
       code: "SELF_CONNECTION_NOT_ALLOWED",
       message: "You cannot send an introduction request to yourself",
+      errors: { toUsername: ["Choose another builder to connect with."] },
     });
   }
 
@@ -49,6 +52,7 @@ export const createConnection = async (
       statusCode: 409,
       code: "CONNECTION_ALREADY_PENDING",
       message: "A pending introduction request already exists",
+      errors: { toUsername: ["You already have a pending intro request with this builder."] },
     });
   }
 
@@ -68,6 +72,7 @@ export const createConnection = async (
         statusCode: 409,
         code: "CONNECTION_ALREADY_PENDING",
         message: "A pending introduction request already exists",
+        errors: { toUsername: ["You already have a pending intro request with this builder."] },
       });
     }
 

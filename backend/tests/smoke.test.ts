@@ -141,6 +141,8 @@ test("protected routes reject requests without an access cookie", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.code, "AUTH_REQUIRED");
   assert.equal("data" in body, false);
+  assert.equal("errors" in body, true);
+  assert.ok(Object.keys(body.errors as Record<string, string[]>).length > 0);
 });
 
 test("zero page size is rejected before querying", async () => {

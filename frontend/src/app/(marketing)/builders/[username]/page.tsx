@@ -23,6 +23,7 @@ import {
   fetchPublicFounderDrops,
   fetchPublicStartups,
 } from "@/lib/api/public";
+import { getServerViewer } from "@/lib/api/authServer";
 
 interface BuilderProfilePageProps {
   params: Promise<{ username: string }>;
@@ -69,16 +70,25 @@ export default async function BuilderProfilePage({
   params,
 }: BuilderProfilePageProps) {
   const { username } = await params;
-  const [builder, journeys, allBuilders, startups, founderDrops] =
-    await Promise.all([
-      fetchPublicBuilderByUsername(username),
-      fetchPublicBuilderJourneys(username),
-      fetchPublicBuilders(),
-      fetchPublicStartups(),
-      fetchPublicFounderDrops(),
-    ]);
+  const [
+    builder,
+    journeys,
+    allBuilders,
+    startups,
+    founderDrops,
+    viewer,
+  ] = await Promise.all([
+    fetchPublicBuilderByUsername(username),
+    fetchPublicBuilderJourneys(username),
+    fetchPublicBuilders(),
+    fetchPublicStartups(),
+    fetchPublicFounderDrops(),
+    getServerViewer(),
+  ]);
 
   if (!builder) notFound();
+
+  const isOwnProfile = viewer?.builder?.username === builder.username;
 
   const {
     builderIndex,
@@ -149,7 +159,13 @@ export default async function BuilderProfilePage({
                 </div>
               </div>
 
-              <ConnectButton username={builder.username} name={builder.displayName} />
+              {!isOwnProfile && (
+                <ConnectButton
+                  username={builder.username}
+                  name={builder.displayName}
+                  signedIn={Boolean(viewer)}
+                />
+              )}
               {builder.username === "dennis-asiedu" ? <div className="mt-5"><SocialLinks group="dennis" label="Dennis Asiedu online" /></div> : null}
             </div>
           </header>

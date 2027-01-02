@@ -29,7 +29,7 @@ type ErrorInput = {
   message: string;
   code: string;
   requestId: string;
-  errors?: ErrorMap | null;
+  errors: ErrorMap;
   meta?: Record<string, unknown>;
 };
 
@@ -50,7 +50,7 @@ export const errorEnvelope = (input: ErrorInput): ApiEnvelope<never> => {
     status: "error",
     http_status: input.httpStatus,
     message: input.message,
-    ...(input.errors ? { errors: input.errors } : {}),
+    errors: input.errors,
     code: input.code,
     request_id: input.requestId,
     ...(input.meta ? { meta: input.meta } : {}),

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdminDashboard from "@/components/admin/AdminDashboard";
+import { getServerCurrentUser } from "@/lib/api/authServer";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | The Startup Lens",
@@ -7,6 +8,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminDashboardPage() {
-  return <AdminDashboard />;
-}
+const AdminDashboardPage = async () => {
+  const user = await getServerCurrentUser();
+
+  return <AdminDashboard initialUser={user} />;
+};
+
+export default AdminDashboardPage;

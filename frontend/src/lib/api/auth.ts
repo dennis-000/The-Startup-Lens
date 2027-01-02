@@ -54,17 +54,6 @@ export async function startGoogleOAuthApi(nextPath: string): Promise<string> {
   return data.redirect_uri;
 }
 
-export async function getCurrentUserApi(): Promise<PublicUser | null> {
-  try {
-    const data = await apiFetch<{ user: PublicUser }>("/auth/me", {
-      method: "GET", timeoutMs: 8000,
-    });
-    return data.user;
-  } catch {
-    return null;
-  }
-}
-
 export async function logoutApi(): Promise<void> {
   await apiFetch<{ loggedOut?: boolean }>("/auth/logout", {
     method: "POST",

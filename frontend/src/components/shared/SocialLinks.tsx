@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Facebook, Github, Instagram, Linkedin, MessageCircle, Music2, Twitter, Youtube } from "lucide-react";
-import { fetchSiteContentApi } from "@/lib/api/admin";
-import { resolveContent } from "@/lib/content/siteContent";
-import { SOCIAL_DEFAULTS, type SocialContent } from "@/lib/socials";
+import { SOCIAL_DEFAULTS } from "@/lib/socials";
+import { useSiteSection } from "@/lib/content/useSiteSection";
 
 const TSL = [
   ["tslInstagram", "The Startup Lens on Instagram", Instagram],
@@ -24,14 +22,7 @@ const DENNIS = [
 ] as const;
 
 export default function SocialLinks({ group = "tsl", label }: { group?: "tsl" | "dennis"; label?: string }) {
-  const [socials, setSocials] = useState<SocialContent>(SOCIAL_DEFAULTS);
-  useEffect(() => {
-    let active = true;
-    fetchSiteContentApi()
-      .then((map) => { if (active) setSocials(resolveContent(SOCIAL_DEFAULTS, map["global.socials"])); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  const socials = useSiteSection("global.socials", SOCIAL_DEFAULTS);
   if (!socials.visible) return null;
   const items = group === "tsl" ? TSL : DENNIS;
   return (

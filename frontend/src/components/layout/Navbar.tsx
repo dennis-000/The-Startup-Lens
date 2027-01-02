@@ -5,11 +5,10 @@ import { useSiteSection } from "@/lib/content/useSiteSection";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowUpRight, ChevronDown, LayoutDashboard } from "lucide-react";
 import Logo from "@/components/shared/Logo";
-import { AUTH_STATE_CHANGED_EVENT, getCurrentUserApi } from "@/lib/api/auth";
-import { getMyBuilderApi } from "@/lib/api/builders";
+import { AUTH_STATE_CHANGED_EVENT } from "@/lib/api/auth";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -45,15 +44,21 @@ function isRouteActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function Navbar() {
+type NavbarViewer = { username: string | null };
+
+interface NavbarProps {
+  initialViewer: NavbarViewer | null;
+}
+
+const Navbar = ({ initialViewer }: NavbarProps) => {
   const navContent = useSiteSection("global.nav", SECTION_DEFAULTS["global.nav"]);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
-  const [viewer, setViewer] = useState<{ username: string | null } | null>(null);
-  const [viewerLoaded, setViewerLoaded] = useState(false);
+  const [viewer, setViewer] = useState<NavbarViewer | null>(initialViewer);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
@@ -61,37 +66,20 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // The server layout owns the unrelated /auth/me lookup. Auth forms emit this
+  // event after changing the cookie so the layout can refresh its viewer props.
   useEffect(() => {
-    let active = true;
+    setViewer(initialViewer);
+  }, [initialViewer]);
 
-    const syncViewer = async () => {
-      const user = await getCurrentUserApi();
-      if (!active) return;
-
-      if (!user) {
-        setViewer(null);
-        setViewerLoaded(true);
-        return;
-      }
-
-      const builder = await getMyBuilderApi().catch(() => null);
-      if (!active) return;
-
-      setViewer({ username: builder?.username ?? null });
-      setViewerLoaded(true);
-    };
-
-    void syncViewer();
+  useEffect(() => {
     const handleAuthChange = () => {
-      void syncViewer();
+      router.refresh();
     };
     window.addEventListener(AUTH_STATE_CHANGED_EVENT, handleAuthChange);
-
-    return () => {
-      active = false;
+    return () =>
       window.removeEventListener(AUTH_STATE_CHANGED_EVENT, handleAuthChange);
-    };
-  }, [pathname]);
+  }, [router]);
 
   useEffect(() => {
     setCommunityOpen(false);
@@ -131,6 +119,15 @@ export default function Navbar() {
   const profileHref = viewer?.username
     ? `/builders/${viewer.username}`
     : "/onboarding";
+  const isOwnProfilePath = viewer?.username
+    ? isRouteActive(pathname, `/builders/${viewer.username}`)
+    : false;
+  const isNavLinkActive = (href: string) => {
+    // The Builders tab also matches nested profile routes by prefix, so clear
+    // it on the viewer's own profile where My Profile is the active link.
+    if (href === "/builders" && isOwnProfilePath) return false;
+    return isRouteActive(pathname, href);
+  };
 
   return (
     <header
@@ -150,7 +147,7 @@ export default function Navbar() {
           className="hidden items-center gap-1 lg:flex xl:gap-2"
         >
           {NAV_LINKS.map((link) => {
-            const isActive = isRouteActive(pathname, link.href);
+            const isActive = isNavLinkActive(link.href);
             return (
               <Link
                 key={link.name}
@@ -259,12 +256,7 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex xl:gap-3">
-          {!viewerLoaded ? (
-            <div
-              aria-hidden="true"
-              className="h-11 w-48 animate-pulse rounded-full bg-white/[0.08]"
-            />
-          ) : viewer ? (
+          {viewer ? (
             <>
               <Link
                 href={profileHref}
@@ -329,7 +321,7 @@ export default function Navbar() {
         >
           <div className="flex flex-col gap-4">
             {NAV_LINKS.map((link) => {
-              const isActive = isRouteActive(pathname, link.href);
+              const isActive = isNavLinkActive(link.href);
               return (
                 <Link
                   key={link.name}
@@ -381,12 +373,7 @@ export default function Navbar() {
           </div>
 
           <div className="flex flex-col gap-3 border-t border-white/[0.08] pt-6">
-            {!viewerLoaded ? (
-              <div
-                aria-hidden="true"
-                className="h-12 w-full animate-pulse rounded-full bg-white/[0.08]"
-              />
-            ) : viewer ? (
+            {viewer ? (
               <>
                 <Link
                   href="/dashboard"
@@ -427,4 +414,6 @@ export default function Navbar() {
       )}
     </header>
   );
-}
+};
+
+export default Navbar;

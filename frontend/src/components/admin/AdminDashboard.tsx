@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Loader2, Mail, Newspaper, Search, Settings2, Shield,
   Trash2, Users,
 } from "lucide-react";
-import { getCurrentUserApi, type PublicUser } from "@/lib/api/auth";
+import type { PublicUser } from "@/lib/api/auth";
 import { ApiError, getApiBaseUrl } from "@/lib/api/client";
 import {
   approveStorySubmissionApi, createAdminItemApi, deleteAdminItemApi, fetchAdminListApi,
@@ -136,9 +136,12 @@ const subFor = (row: AdminRow): string =>
 
 const inputClass = "min-h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2.5 text-base text-white placeholder:text-white/40 focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300/30 sm:text-sm";
 
-export default function AdminDashboard() {
-  const [user, setUser] = useState<PublicUser | null>(null);
-  const [authChecked, setAuthChecked] = useState(false);
+interface AdminDashboardProps {
+  initialUser: PublicUser | null;
+}
+
+const AdminDashboard = ({ initialUser }: AdminDashboardProps) => {
+  const [user] = useState<PublicUser | null>(initialUser);
   const [tab, setTab] = useState<Tab>("overview");
   const [overview, setOverview] = useState<Record<string, number>>({});
   const [recentUsers, setRecentUsers] = useState<AdminRow[]>([]);
@@ -159,16 +162,6 @@ export default function AdminDashboard() {
   const [contentInitial, setContentInitial] = useState<Record<string, string>>({});
 
   const entity = tab === "inbox" ? inboxEntity : tab;
-
-  useEffect(() => {
-    let active = true;
-    getCurrentUserApi().then((current) => {
-      if (!active) return;
-      setUser(current);
-      setAuthChecked(true);
-    });
-    return () => { active = false; };
-  }, []);
 
   const loadOverview = useCallback(async () => {
     const data = await fetchAdminOverviewApi();
@@ -327,16 +320,6 @@ export default function AdminDashboard() {
     { label: "Content sections edited", value: overview.site_content_sections ?? 0, icon: Settings2 },
     { label: "Profile pictures stored", value: overview.media_assets ?? 0, icon: BarChart3 },
   ], [overview]);
-
-  if (!authChecked) {
-    return (
-      <main className="flex min-h-screen items-center justify-center px-5 pt-[92px]">
-        <p className="inline-flex items-center gap-2 text-sm text-white/70">
-          <Loader2 className="h-4 w-4 animate-spin" /> Checking admin access…
-        </p>
-      </main>
-    );
-  }
 
   if (!user) {
     return (
@@ -689,4 +672,6 @@ export default function AdminDashboard() {
       </div>
     </main>
   );
-}
+};
+
+export default AdminDashboard;

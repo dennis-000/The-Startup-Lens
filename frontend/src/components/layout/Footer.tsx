@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/shared/Logo";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { OFFICIAL_EMAIL } from "@/lib/site";
-import { fetchSiteContentApi } from "@/lib/api/admin";
-import { FOOTER_DEFAULTS, resolveContent } from "@/lib/content/siteContent";
+import { FOOTER_DEFAULTS } from "@/lib/content/siteContent";
+import { useSiteSection } from "@/lib/content/useSiteSection";
 import SocialLinks from "@/components/shared/SocialLinks";
 
 const FOOTER_COLUMNS = [
@@ -46,14 +45,7 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   const pathname = usePathname();
-  const [content, setContent] = useState(FOOTER_DEFAULTS);
-  useEffect(() => {
-    let active = true;
-    fetchSiteContentApi()
-      .then((map) => { if (active) setContent(resolveContent(FOOTER_DEFAULTS, map["global.footer"])); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  const content = useSiteSection("global.footer", FOOTER_DEFAULTS);
 
   const isAuthPage = pathname === "/login" || pathname === "/signup" || pathname === "/links";
   if (isAuthPage) return null;
